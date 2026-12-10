@@ -1,0 +1,28 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function laChu(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Ngày riêng: sinh nhật, kỷ niệm (dương lịch), ngày giỗ (âm lịch).
+    match /users/{uid}/su_kien/{id} {
+      allow read, delete: if laChu(uid);
+      allow create, update: if laChu(uid)
+        && request.resource.data.ten is string
+        && request.resource.data.ten.size() > 0 && request.resource.data.ten.size() <= 100
+        && request.resource.data.loai in ['duong', 'am']
+        && request.resource.data.ngay is int && request.resource.data.ngay >= 1
+        && request.resource.data.ngay <= (request.resource.data.loai == 'am' ? 30 : 31)
+        && request.resource.data.thang is int
+        && request.resource.data.thang >= 1 && request.resource.data.thang <= 12
+        && request.resource.data.nhac is list && request.resource.data.nhac.size() <= 3;
+    }
+
+    // Mã thiết bị nhận thông báo (FCM token).
+    match /users/{uid}/thiet_bi/{id} {
+      allow read, delete: if laChu(uid);
+      allow create, update: if laChu(uid) && request.resource.data.token is string;
+    }
+  }
+}

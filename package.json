@@ -1,0 +1,8 @@
+{
+  "name": "lich-van-nien",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tools/kiem_tra.mjs"
+  }
+}

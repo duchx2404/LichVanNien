@@ -1,0 +1,36 @@
+name: Gửi nhắc ngày riêng
+
+on:
+  schedule:
+    - cron: '0 0 * * *' # 00:00 UTC = 7:00 sáng giờ Việt Nam
+  workflow_dispatch:
+    inputs:
+      ngay:
+        description: 'Giả lập hôm nay (dd/mm/yyyy), để trống = hôm nay'
+        required: false
+      thu:
+        description: 'Chỉ in ra, không gửi'
+        type: boolean
+        default: false
+
+jobs:
+  nhac:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/nhac
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: tools/nhac/package-lock.json
+      - run: npm ci
+      - run: node gui_nhac.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          NGAY: ${{ inputs.ngay }}
+          THU: ${{ inputs.thu }}
+          SITE_URL: https://lich-van-nien-vn.web.app/

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lịch Vạn Niên</title>
+  <meta name="description" content="Lịch vạn niên: âm lịch, ngày tốt xấu, phi tinh, ngày giỗ và kỷ niệm có nhắc trước.">
+  <meta name="theme-color" content="#232c55">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icon-192.png">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="thanh-tren">
+    <div class="thuong-hieu"><span class="logo"></span>Lịch Vạn Niên</div>
+    <nav class="chon-nam" aria-label="Chọn năm">
+      <button id="nam-truoc" aria-label="Năm trước">‹</button>
+      <span id="nam-hien"></span>
+      <button id="nam-sau" aria-label="Năm sau">›</button>
+      <button id="ve-hom-nay" class="nut nho phu">Năm nay</button>
+    </nav>
+    <div id="tai-khoan" class="tai-khoan"></div>
+  </header>
+
+  <main class="trang">
+    <section class="poster">
+      <div class="poster-trai">
+        <p class="chuc">Chúc mừng năm mới</p>
+        <h1 id="so-nam" class="so-nam"></h1>
+        <div id="thong-tin-nam"></div>
+      </div>
+      <div id="linh-vat" class="linh-vat"></div>
+      <div id="la-ban" class="la-ban"></div>
+    </section>
+
+    <section class="dai-hom-nay">
+      <div class="the" id="hom-nay">
+        <h2>Hôm nay</h2>
+        <div id="hom-nay-ngay" class="hn"></div>
+      </div>
+      <div class="the" id="que-bai">
+        <h2>Quẻ &amp; bài <small id="que-thoi-diem"></small></h2>
+        <div class="que-bai">
+          <div id="que-kq" class="que-kq"></div>
+          <div id="bai-kq" class="bai-kq"></div>
+        </div>
+        <div class="que-dieu-khien">
+          <input id="cau-hoi" type="text" maxlength="200" placeholder="Câu hỏi (không bắt buộc)">
+          <button id="nut-gieo-lai" class="nut nho phu" title="Mai Hoa theo giờ hiện tại">Quẻ giờ này</button>
+          <button id="nut-gieo-xu" class="nut nho phu">Gieo xu</button>
+          <select id="chon-trai" aria-label="Kiểu rút bài">
+            <option value="1">1 lá</option>
+            <option value="3">3 lá: QK/HT/TL</option>
+            <option value="3-hanh-dong">3 lá: hành động</option>
+          </select>
+          <button id="nut-rut-bai" class="nut nho phu">Rút bài</button>
+          <button id="nut-chep" class="nut nho" title="Chép kết quả để dán cho agent @xem-que trong Claude Code">Chép hỏi @xem-que</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="luoi-thang" class="luoi-thang"></section>
+
+    <section class="chan">
+      <div class="the">
+        <h3>Mức ngày</h3>
+        <ul id="muc-ngay" class="muc-ngay"></ul>
+      </div>
+      <div class="the">
+        <h3>Ngày rất tốt</h3>
+        <div id="ngay-rat-tot" class="ngay-rat-tot"></div>
+      </div>
+      <div class="the">
+        <h3>Lễ Tết</h3>
+        <ul id="le-tet" class="le-tet"></ul>
+      </div>
+    </section>
+
+    <section class="the ngay-rieng" id="ngay-rieng">
+      <div class="nr-dau">
+        <h2>Ngày riêng của tôi</h2>
+        <button id="nut-them-sk" class="nut">+ Thêm ngày</button>
+        <button id="nut-thong-bao" class="nut phu" hidden>Bật thông báo trên thiết bị này</button>
+      </div>
+      <p id="tt-thong-bao" class="nhat"></p>
+      <div id="ds-ngay-rieng"></div>
+    </section>
+
+    <details class="the cach-cham">
+      <summary>Cách chấm ngày tốt xấu</summary>
+      <p>Mỗi ngày được cộng trừ điểm rồi chia 5 mức:</p>
+      <ul>
+        <li>Hoàng đạo +2, hắc đạo −2 (12 thần trực nhật theo tháng âm).</li>
+        <li>Trực Trừ, Định, Thành, Khai +1; trực Phá, Bế −1.</li>
+        <li>Sao Nhị thập bát tú: sao cát +1, sao hung −1.</li>
+        <li>Thiên đức +1, Nguyệt đức +1.</li>
+        <li>Nguyệt kỵ, Tam nương, Thụ tử, Tứ ly, Tứ tuyệt −2; Dương Công kỵ nhật −3.</li>
+      </ul>
+      <p>Từ 4 điểm: rất tốt; 2–3: tốt; −1 đến 1: bình; −2: xấu; từ −3 trở xuống: rất xấu. Đây là cách chấm phổ thông, chỉ để tham khảo.</p>
+      <p>La bàn: phi tinh năm (cửu tinh bay theo Lạc Thư), 24 sơn tô theo Thái Tuế, Tuế Phá, Tam Sát, Ngũ Hoàng và Tuế Đức.</p>
+    </details>
+  </main>
+
+  <dialog id="hop-ngay" class="hop">
+    <button class="dong-hop" aria-label="Đóng">×</button>
+    <div class="noi-dung"></div>
+  </dialog>
+
+  <dialog id="hop-su-kien" class="hop">
+    <button class="dong-hop" type="button" aria-label="Đóng">×</button>
+    <form id="form-sk" class="form-sk">
+      <h3>Ngày riêng</h3>
+      <input type="hidden" name="id">
+      <label>Tên<input name="ten" required maxlength="100" placeholder="Sinh nhật mẹ, Giỗ ông nội…"></label>
+      <fieldset class="chon-loai">
+        <label><input type="radio" name="loai" value="duong" checked> Dương lịch</label>
+        <label><input type="radio" name="loai" value="am"> Âm lịch</label>
+      </fieldset>
+      <p id="goi-y-loai" class="nhat"></p>
+      <div class="hang">
+        <label>Ngày<input name="ngay" type="number" min="1" max="31" required></label>
+        <label>Tháng<select name="thang"></select></label>
+      </div>
+      <label><span id="goi-y-nam"></span><input name="namGoc" type="number" min="1800" max="2200" placeholder="Không bắt buộc"></label>
+      <label>Ghi chú<input name="ghiChu" maxlength="200"></label>
+      <fieldset class="chon-nhac">
+        <legend>Nhắc trước</legend>
+        <label><input type="checkbox" name="nhac" value="7" checked> 7 ngày</label>
+        <label><input type="checkbox" name="nhac" value="3" checked> 3 ngày</label>
+        <label><input type="checkbox" name="nhac" value="1" checked> 1 ngày</label>
+      </fieldset>
+      <button class="nut" type="submit">Lưu</button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

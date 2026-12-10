@@ -1,0 +1,68 @@
+// Kiểm tra lõi lịch: node tools/kiem_tra.mjs
+import * as A from '../web/js/amlich.js';
+import * as C from '../web/js/chonngay.js';
+import { thongTinNam } from '../web/js/nam.js';
+import * as Q from '../web/js/que.js';
+import * as S from '../web/js/sukien.js';
+
+let loi = 0;
+function kiem(ten, thuc, mong) {
+  const ok = JSON.stringify(thuc) === JSON.stringify(mong);
+  if (!ok) loi++;
+  console.log(`${ok ? 'OK ' : 'SAI'} ${ten}: ${JSON.stringify(thuc)}${ok ? '' : ` (mong ${JSON.stringify(mong)})`}`);
+}
+
+kiem('Tết 2027', A.amLich(6, 2, 2027), { ngay: 1, thang: 1, nam: 2027, nhuan: false });
+kiem('Tết 2026', A.amLich(17, 2, 2026), { ngay: 1, thang: 1, nam: 2026, nhuan: false });
+kiem('Tết 2025', A.amLich(29, 1, 2025), { ngay: 1, thang: 1, nam: 2025, nhuan: false });
+kiem('1/6 nhuận 2025', A.amLich(25, 7, 2025), { ngay: 1, thang: 6, nam: 2025, nhuan: true });
+kiem('1/2 nhuận 2023', A.amLich(22, 3, 2023), { ngay: 1, thang: 2, nam: 2023, nhuan: true });
+
+const n = C.thongTinNgay(1, 1, 2025);
+kiem('1/1/2025 âm', [n.am.ngay, n.am.thang, n.am.nam], [2, 12, 2024]);
+kiem('1/1/2025 ngày', A.canChi(...n.ngayCC), 'Canh Ngọ');
+kiem('1/1/2025 trực', C.TRUC[n.truc][0], 'Chấp');
+kiem('1/1/2025 sao', C.TU_28[n.tu][0], 'Sâm');
+kiem('1/1/2025 thần', n.than, 'Thiên Lao');
+kiem('1/1/2025 giờ HĐ', n.gioHD.map((z) => A.CHI[z]), ['Tý', 'Sửu', 'Mão', 'Ngọ', 'Thân', 'Dậu']);
+
+const y = thongTinNam(2027);
+kiem('2027 can chi', y.tenNam, 'Đinh Mùi');
+kiem('2027 nạp âm', y.napAm, 'Thiên Hà Thủy');
+kiem('2027 Tết', y.tet, [6, 2, 2027]);
+kiem('2027 cửu tinh', y.cuuTinh, 9);
+kiem('2027 phạm thái tuế', y.phamThaiTue.map((p) => `${A.CHI[p.chi]}:${p.loai.join('·')}`),
+  ['Mùi:Trực', 'Sửu:Xung·Hình', 'Tuất:Hình·Phá', 'Tý:Hại']);
+kiem('2027 tam tai', y.tamTai.tuoi.map((z) => A.CHI[z]), ['Hợi', 'Mão', 'Mùi']);
+kiem('2027 tuổi hợp', y.tuoiHop.map((p) => `${A.CHI[p.chi]}:${p.loai}`), ['Hợi:Tam hợp', 'Mão:Tam hợp', 'Ngọ:Lục hợp']);
+kiem('2027 phi tinh', y.phiTinh, { 'Trung': 9, 'Càn': 1, 'Đoài': 2, 'Cấn': 3, 'Ly': 4, 'Khảm': 5, 'Khôn': 6, 'Chấn': 7, 'Tốn': 8 });
+
+// Đối chiếu TarotKinhDich/tools/gieo.py mai-hoa-thoi-gian --ngay "06/02/2027 08:30"
+const q = Q.maiHoaThoiGian(6, 2, 2027, 8);
+kiem('Mai Hoa quẻ', [q.so, q.dong, q.soBien, q.soHo], [31, [3], 45, 44]);
+kiem('Mai Hoa thể dụng', [q.theDung.the, q.theDung.dung, q.theDung.kq[1]], ['Đoài', 'Cấn', 'cát, được giúp']);
+kiem('78 lá', Q.BO_BAI.length, 78);
+
+kiem('âm→dương Tết 2027', A.duongTuAm(1, 1, 2027), [6, 2, 2027]);
+kiem('âm→dương 1/6 nhuận 2025', A.duongTuAm(1, 6, 2025, true), [25, 7, 2025]);
+kiem('âm→dương 1/6 thường 2025', A.duongTuAm(1, 6, 2025), [25, 6, 2025]);
+const gio = { loai: 'am', ngay: 10, thang: 3, ten: 'Giỗ', namGoc: 2000 };
+kiem('giỗ 10/3 âm từ 10/12/2026', S.lanToi(gio, 10, 12, 2026), { d: 16, m: 4, y: 2027, conLai: 127, namAm: 2027 });
+kiem('giỗ lần thứ', S.lanThu(gio, S.lanToi(gio, 10, 12, 2026)), 27);
+const sn = { loai: 'duong', ngay: 17, thang: 12, ten: 'Sinh nhật' };
+kiem('sinh nhật còn 7 ngày', S.lanToi(sn, 10, 12, 2026).conLai, 7);
+const ongTao = { loai: 'am', ngay: 23, thang: 12, ten: 'Ông Táo' };
+kiem('23/12 âm gần nhất từ 10/12/2026', S.lanToi(ongTao, 10, 12, 2026), { d: 30, m: 1, y: 2027, conLai: 51, namAm: 2026 });
+const ngay30 = [];
+for (let t = 1; t <= 12; t++) {
+  const lan = S.lanToi({ loai: 'am', ngay: 30, thang: t }, 1, 1, 2027);
+  const am = A.amLich(lan.d, lan.m, lan.y);
+  ngay30.push(am.thang === t && !am.nhuan ? am.ngay : `sai tháng ${t}`);
+}
+kiem('giỗ ngày 30 rơi vào tháng thiếu → 29', ngay30.every((x) => x === 29 || x === 30) && ngay30.includes(29), true);
+
+const dem = [0, 0, 0, 0, 0];
+for (const ng of C.ngayTrongNam(2027)) dem[ng.muc]++;
+console.log('Phân bố 2027 (rất xấu → rất tốt):', dem.join(' / '));
+console.log(loi ? `${loi} phép SAI` : 'Tất cả đúng');
+process.exit(loi ? 1 : 0);

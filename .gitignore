@@ -1,0 +1,6 @@
+node_modules/
+.firebase/
+*-debug.log
+# khoá service account – tuyệt đối không commit
+*service-account*.json
+*firebase-adminsdk*.json
