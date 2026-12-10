@@ -383,8 +383,20 @@ async function luuFormSuKien(ev) {
 }
 
 // ---------------------------------------------------------------- đèn đỏ
-const ngayInput = (d, m, y) => `${y}-${dd(m)}-${dd(d)}`;
-const docNgayInput = (s) => { const [y, m, d] = s.split('-').map(Number); return { d, m, y }; };
+// Ô ngày dạng chữ dd/mm/yyyy (ô type=date hiện theo ngôn ngữ trình duyệt nên không dùng để hiển thị).
+const ngayInput = (d, m, y) => `${dd(d)}/${dd(m)}/${y}`;
+function docNgayInput(s) {
+  const k = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s.trim());
+  if (!k) return null;
+  const [d, m, y] = [Number(k[1]), Number(k[2]), Number(k[3])];
+  if (m < 1 || m > 12 || d < 1 || d > A.soNgayTrongThang(m, y) || y < 2000 || y > 2200) return null;
+  return { d, m, y };
+}
+// Gõ số thì tự chèn dấu "/": 05122026 → 05/12/2026.
+function dinhDangKhiGo(o) {
+  const so = o.value.replace(/\D/g, '').slice(0, 8);
+  o.value = [so.slice(0, 2), so.slice(2, 4), so.slice(4)].filter(Boolean).join('/');
+}
 
 function veDenDo() {
   const k = $('#den-do');
@@ -435,6 +447,8 @@ function docFormDenDo() {
   const f = $('#form-dd');
   if (!f.batDau.value || !f.ketThuc.value) return 'Chọn ngày bắt đầu và ngày hết kinh.';
   const b = docNgayInput(f.batDau.value), e = docNgayInput(f.ketThuc.value);
+  if (!b) return 'Ngày bắt đầu chưa đúng dạng dd/mm/yyyy.';
+  if (!e) return 'Ngày hết kinh chưa đúng dạng dd/mm/yyyy.';
   const soNgay = A.jdFromDate(e.d, e.m, e.y) - A.jdFromDate(b.d, b.m, b.y) + 1;
   const chuKy = Number(f.chuKy.value);
   if (soNgay < 1) return 'Ngày hết kinh phải sau hoặc trùng ngày bắt đầu.';
@@ -649,7 +663,25 @@ function ganSuKien() {
     moFormDenDo();
   };
   $('#form-dd').addEventListener('submit', luuFormDenDo);
-  $('#form-dd').addEventListener('input', capNhatTomTatDenDo);
+  $('#form-dd').addEventListener('input', (e) => {
+    if (e.target.classList.contains('ngay-chu')) dinhDangKhiGo(e.target);
+    if (e.target.classList.contains('chon-lich') && e.target.value) {
+      const [y, m, d] = e.target.value.split('-').map(Number);
+      e.target.parentElement.querySelector('.ngay-chu').value = ngayInput(d, m, y);
+    }
+    capNhatTomTatDenDo();
+  });
+  // Nút lịch: mở bộ chọn ngày của trình duyệt, kết quả ghi lại vào ô chữ dd/mm/yyyy.
+  $('#form-dd').addEventListener('click', (e) => {
+    const nut = e.target.closest('.nut-lich');
+    if (!nut) return;
+    e.preventDefault();
+    const o = nut.parentElement;
+    const chon = o.querySelector('.chon-lich');
+    const n = docNgayInput(o.querySelector('.ngay-chu').value);
+    chon.value = n ? `${n.y}-${dd(n.m)}-${dd(n.d)}` : '';
+    try { chon.showPicker(); } catch { chon.focus(); chon.click(); }
+  });
   $('#den-do').addEventListener('click', async (e) => {
     if (e.target.closest('#dd-sua')) moFormDenDo();
     else if (e.target.closest('#dd-hom-nay')) batDauKyHomNay();

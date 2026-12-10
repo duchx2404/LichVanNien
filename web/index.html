@@ -146,8 +146,8 @@
       <h3>Đèn đỏ</h3>
       <p class="nhat">Nhập kỳ gần nhất. Lịch tự đoán các kỳ sau theo chu kỳ và đánh dấu đỏ trên lịch.</p>
       <div class="hang">
-        <label>Ngày bắt đầu có kinh<input name="batDau" type="date" required></label>
-        <label>Ngày hết kinh<input name="ketThuc" type="date" required></label>
+        <label>Ngày bắt đầu có kinh<span class="o-ngay"><input name="batDau" class="ngay-chu" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" required><button type="button" class="nut-lich" aria-label="Chọn ngày"></button><input type="date" class="chon-lich" tabindex="-1" aria-hidden="true"></span></label>
+        <label>Ngày hết kinh<span class="o-ngay"><input name="ketThuc" class="ngay-chu" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" required><button type="button" class="nut-lich" aria-label="Chọn ngày"></button><input type="date" class="chon-lich" tabindex="-1" aria-hidden="true"></span></label>
       </div>
       <label>Chu kỳ (số ngày từ kỳ này đến kỳ sau)<input name="chuKy" type="number" min="15" max="60" value="28" required></label>
       <p id="dd-tom-tat" class="nhat"></p>
