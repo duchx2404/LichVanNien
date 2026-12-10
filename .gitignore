@@ -1,4 +1,5 @@
 node_modules/
+dist/
 .firebase/
 *-debug.log
 # khoá service account – tuyệt đối không commit

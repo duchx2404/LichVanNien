@@ -83,7 +83,7 @@ small { font-size: .78em; }
 .lb-giua { font-size: 34px; font-weight: 900; fill: var(--than); }
 .lb-sao { font-size: 10px; fill: #444; }
 .lb-son { font-size: 11.5px; font-weight: 700; }
-.lb-than { font-size: 8.5px; }
+.lb-than { font-size: 9px; }
 .lb-than.hung { fill: var(--than); font-weight: 700; }
 .lb-than.cat { fill: var(--do); font-weight: 700; }
 .lb-huong { font-size: 12px; font-weight: 700; fill: var(--nhat); }
@@ -195,6 +195,9 @@ small { font-size: .78em; }
 .hop-dau .pill { background: #ffffff55; color: inherit; margin-top: 4px; }
 .hop-so { font-size: 3.2rem; font-weight: 900; line-height: 1; }
 .hop-le { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.hop-sk { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 6px; }
+.hop-sk li { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.hop-sk .nhat { margin-right: auto; }
 .bang-ngay { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; margin: 0 0 12px; font-size: .93rem; }
 .bang-ngay dt { color: var(--nhat); }
 .bang-ngay dd { margin: 0; }

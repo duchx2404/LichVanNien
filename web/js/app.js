@@ -88,7 +88,7 @@ function veLaBan(n) {
     p.push(`<path d="${quat(48, 112, g - 22.5, g + 22.5)}" fill="${MAU_CUNG[SAO_CUU[sao].muc]}" stroke="#232c55" stroke-width=".8"/>`);
     const [x, y] = diem(82, g);
     p.push(`<text x="${x}" y="${y - 2}" class="lb-so">${sao}</text><text x="${x}" y="${y + 12}" class="lb-sao">${SAO_CUU[sao].ten}</text>`);
-    const [x2, y2] = diem(220, g);
+    const [x2, y2] = diem(c.goc % 90 ? 234 : 226, g);
     p.push(`<text x="${x2}" y="${y2 + 4}" class="lb-huong">${c.huong}</text>`);
   }
   for (const s of n.son) {
@@ -96,21 +96,22 @@ function veLaBan(n) {
     p.push(`<path d="${quat(112, 150, g - 7.5, g + 7.5)}" fill="${MAU_MUC[s.muc]}" stroke="#232c55" stroke-width=".8"/>`);
     const [x, y] = diem(131, g);
     p.push(`<text x="${x}" y="${y + 4}" class="lb-son" fill="${CHU_MUC[s.muc]}">${s.ten}</text>`);
-    p.push(`<path d="${quat(150, 200, g - 7.5, g + 7.5)}" fill="#fffdf8" stroke="#d8d1c2" stroke-width=".6"/>`);
+    p.push(`<path d="${quat(150, 208, g - 7.5, g + 7.5)}" fill="#fffdf8" stroke="#d8d1c2" stroke-width=".6"/>`);
+    // Chữ chạy theo bán kính (ô 15° chỉ rộng ~46px, viết theo vòng tròn sẽ tràn); nửa trái quay ngược để không lộn đầu.
+    const rad = (g * Math.PI) / 180;
+    const rot = g > 180 ? g + 90 : g - 90;
     s.than.forEach((t, i) => {
-      let rot = g;
-      const lat = g > 90 && g < 270;
-      if (lat) rot += 180;
-      const r = 175 + (lat ? -1 : 1) * (i - (s.than.length - 1) / 2) * -11;
-      const [tx, ty] = diem(r, g);
-      p.push(`<text x="${tx}" y="${ty}" transform="rotate(${rot} ${tx} ${ty})" class="lb-than ${s.muc === 0 ? 'hung' : 'cat'}">${t}</text>`);
+      const lech = (i - (s.than.length - 1) / 2) * 11.5;
+      const tx = (179 * Math.sin(rad) + lech * Math.cos(rad)).toFixed(1);
+      const ty = (-179 * Math.cos(rad) + lech * Math.sin(rad)).toFixed(1);
+      p.push(`<text x="${tx}" y="${ty}" transform="rotate(${rot} ${tx} ${ty})" dominant-baseline="central" class="lb-than ${s.muc === 0 ? 'hung' : 'cat'}">${t}</text>`);
     });
   }
   const giua = SAO_CUU[n.cuuTinh];
   p.push(`<circle r="48" fill="#f1c232" stroke="#232c55" stroke-width="1.2"/>
     <text y="6" class="lb-giua">${n.cuuTinh}</text><text y="26" class="lb-sao">${giua.ten}</text>`);
   const chuGiai = [4, 3, 2, 1, 0].map((m) => `<span><i style="background:${MAU_MUC[m]}"></i>${C.MUC[m].ten}</span>`).join('');
-  return `<svg viewBox="-240 -240 480 480" role="img" aria-label="La bàn phi tinh năm ${n.tenNam}">${p.join('')}</svg>
+  return `<svg viewBox="-252 -252 504 504" role="img" aria-label="La bàn phi tinh năm ${n.tenNam}">${p.join('')}</svg>
     <div class="chu-giai">${chuGiai}</div>
     <p class="tom-tat-huong">${tomTatHuong(n)}</p>`;
 }
@@ -255,8 +256,12 @@ function moNgay(d, m, y = st.nam) {
       <div>Âm lịch ${n.am.ngay} tháng ${A.TEN_THANG_AM[n.am.thang]}${n.am.nhuan ? ' (nhuận)' : ''} năm ${A.canChi(...n.namCC)}</div>
       <div class="pill">${C.MUC[n.muc].ten}</div></div>
     </div>
-    ${n.le.length || sk.length ? `<div class="hop-le">${n.le.map((l) => `<span class="chip hong">${l[0]}</span>`).join('')}
-      ${sk.map((x) => `<span class="chip xanh">${esc(x.sk.ten)}${S.lanThu(x.sk, x.lan) ? ` (lần ${S.lanThu(x.sk, x.lan)})` : ''}</span>`).join('')}</div>` : ''}
+    ${n.le.length ? `<div class="hop-le">${n.le.map((l) => `<span class="chip hong">${l[0]}</span>`).join('')}</div>` : ''}
+    ${sk.length ? `<ul class="hop-sk">${sk.map((x) => `<li>
+      <span class="chip xanh">${esc(x.sk.ten)}${S.lanThu(x.sk, x.lan) ? ` (lần ${S.lanThu(x.sk, x.lan)})` : ''}</span>
+      <span class="nhat">${S.moTaNgay(x.sk)}</span>
+      <button class="nut nho phu" data-sua="${x.sk.id}">Sửa</button>
+      <button class="nut nho xoa" data-xoa="${x.sk.id}">Xoá</button></li>`).join('')}</ul>` : ''}
     <dl class="bang-ngay">
       <dt>Ngày</dt><dd>${A.canChi(...n.ngayCC)} – ${n.napAmNgay}</dd>
       <dt>Tháng</dt><dd>${A.canChi(...n.thangCC)}</dd>
@@ -379,7 +384,9 @@ function veTaiKhoan() {
 let huySuKien = null;
 async function khoiDongCloud() {
   try {
-    st.cloud = await import('./cloud.js');
+    // Bản build: CLOUD_URL do tools/build.mjs gán; chạy thẳng web/ thì nạp ./cloud.js.
+    // eslint-disable-next-line no-undef
+    st.cloud = await import(typeof CLOUD_URL !== 'undefined' ? CLOUD_URL : './cloud.js');
   } catch (e) {
     console.warn('Không tải được Firebase', e);
     veNgayRieng();
@@ -461,11 +468,28 @@ function ganSuKien() {
     }
     if (e.target.closest('#nut-dang-xuat')) { st.cloud.dangXuat(); return; }
     const sua = e.target.closest('[data-sua]');
-    if (sua) { moFormSuKien(st.suKien.find((s) => s.id === sua.dataset.sua)); return; }
+    if (sua) {
+      const sk = st.suKien.find((s) => s.id === sua.dataset.sua);
+      if (!sk) { thongBao('Không tìm thấy ngày này, có thể đã bị xoá.'); return; }
+      $('#hop-ngay').close();
+      moFormSuKien(sk);
+      return;
+    }
     const xoa = e.target.closest('[data-xoa]');
     if (xoa) {
       const sk = st.suKien.find((s) => s.id === xoa.dataset.xoa);
-      if (sk && confirm(`Xoá “${sk.ten}”?`)) st.cloud.xoaSuKien(st.user.uid, sk.id).catch((err) => thongBao(err.message));
+      if (!sk) { thongBao('Không tìm thấy ngày này, có thể đã bị xoá.'); return; }
+      if (!st.user) { thongBao('Phiên đăng nhập đã hết, hãy đăng nhập lại.'); return; }
+      if (!confirm(`Xoá “${sk.ten}”?`)) return;
+      xoa.disabled = true;
+      try {
+        await st.cloud.xoaSuKien(st.user.uid, sk.id);
+        $('#hop-ngay').close();
+        thongBao(`Đã xoá “${sk.ten}”.`);
+      } catch (err) {
+        xoa.disabled = false;
+        thongBao(`Không xoá được: ${err.code || err.message}`);
+      }
       return;
     }
     if (e.target.closest('.dong-hop')) e.target.closest('dialog').close();
@@ -519,6 +543,10 @@ function khoiDong() {
   gieoQueTheoNgay();
   veNgayRieng();
   khoiDongCloud();
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  if ('serviceWorker' in navigator && !local) {
+    navigator.serviceWorker.register('/firebase-messaging-sw.js').catch((e) => console.warn('Không đăng ký được service worker', e));
+  }
 }
 
 khoiDong();
