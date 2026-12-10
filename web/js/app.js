@@ -23,7 +23,7 @@ const st = {
   ngays: [],
   user: null,
   suKien: [],
-  denDo: null,
+  denDo: [], // mỗi người một mục { id, ten, bd, bm, by, soNgay, chuKy, nhac }
   cloud: null,
   que: null,
   bai: null,
@@ -168,7 +168,13 @@ function suKienTheoNgay(y) {
 function veThang() {
   const y = st.nam;
   const skMap = suKienTheoNgay(y);
-  const ddMap = st.denDo ? S.ngayDenDoTrongNam(st.denDo, y) : new Map();
+  const ddMap = new Map(); // "d/m" → ["Lan ngày 2", …]
+  for (const ck of st.denDo) {
+    for (const [k, n] of S.ngayDenDoTrongNam(ck, y)) {
+      if (!ddMap.has(k)) ddMap.set(k, []);
+      ddMap.get(k).push(`${ck.ten || 'Đèn đỏ'} ngày ${n}`);
+    }
+  }
   const html = [];
   for (let m = 1; m <= 12; m++) {
     const ngays = st.ngays.filter((n) => n.m === m);
@@ -187,7 +193,7 @@ function veThang() {
       const sk = skMap.get(`${n.d}/${n.m}`);
       const dd0 = ddMap.get(`${n.d}/${n.m}`);
       const tieuDe = [`${C.MUC[n.muc].ten}`, ...n.le.map((l) => l[0]), ...(sk || []).map((x) => x.sk.ten),
-        ...(dd0 ? [`Đèn đỏ ngày ${dd0} (dự kiến)`] : [])].join(' · ');
+        ...(dd0 ? [`Đèn đỏ (dự kiến): ${dd0.join(', ')}`] : [])].join(' · ');
       o.push(`<button class="o ${C.MUC[n.muc].lop}${hn}${n.thu === 0 ? ' cn' : ''}${dd0 ? ' den-do' : ''}" data-d="${n.d}" data-m="${n.m}" title="${esc(tieuDe)}">
         <b>${n.d}</b><small>${amTxt}</small>${n.le.length ? `<i>${n.le[0][1]}</i>` : ''}${sk ? '<em class="cham"></em>' : ''}</button>`);
     }
@@ -283,7 +289,11 @@ function moNgay(d, m, y = st.nam) {
       <div class="pill">${C.MUC[n.muc].ten}</div></div>
     </div>
     ${n.le.length ? `<div class="hop-le">${n.le.map((l) => `<span class="chip hong">${l[0]}</span>`).join('')}</div>` : ''}
-    ${st.denDo && S.ngayThuTrongKy(st.denDo, n.jd) ? `<div class="hop-le"><span class="chip den-do">Đèn đỏ ngày ${S.ngayThuTrongKy(st.denDo, n.jd)}/${st.denDo.soNgay} (dự kiến)</span></div>` : ''}
+    ${(() => {
+      const chips = st.denDo.filter((ck) => S.ngayThuTrongKy(ck, n.jd))
+        .map((ck) => `<span class="chip den-do">Đèn đỏ${ck.ten ? ` ${esc(ck.ten)}` : ''} ngày ${S.ngayThuTrongKy(ck, n.jd)}/${ck.soNgay} (dự kiến)</span>`);
+      return chips.length ? `<div class="hop-le">${chips.join('')}</div>` : '';
+    })()}
     ${sk.length ? `<ul class="hop-sk">${sk.map((x) => `<li>
       <span class="chip xanh">${esc(x.sk.ten)}${S.lanThu(x.sk, x.lan) ? ` (lần ${S.lanThu(x.sk, x.lan)})` : ''}</span>
       <span class="nhat">${S.moTaNgay(x.sk)}</span>
@@ -398,34 +408,38 @@ function dinhDangKhiGo(o) {
   o.value = [so.slice(0, 2), so.slice(2, 4), so.slice(4)].filter(Boolean).join('/');
 }
 
+const tenDenDo = (ck) => (ck.ten ? `đèn đỏ của ${ck.ten}` : 'đèn đỏ');
+
 function veDenDo() {
   const k = $('#den-do');
   $('#nut-den-do').hidden = !st.user;
-  if (!st.user || !st.denDo) { k.hidden = true; k.innerHTML = ''; return; }
-  const ck = st.denDo;
+  if (!st.user || !st.denDo.length) { k.hidden = true; k.innerHTML = ''; return; }
   const jdHN = A.jdFromDate(HN.d, HN.m, HN.y);
-  const dangKy = S.ngayThuTrongKy(ck, jdHN);
-  const ky = S.kyToi(ck, HN.d, HN.m, HN.y);
-  const [kd, km, ky2] = A.jdToDate(ky.jd + ck.soNgay - 1);
-  const nhac = (Array.isArray(ck.nhac) ? ck.nhac : S.MOC_DEN_DO)
-    .map((v) => (v === 0 ? 'đúng ngày' : `trước ${v} ngày`)).join(', ') || 'không nhắc';
+  const ds = st.denDo.map((ck) => ({ ck, ky: S.kyToi(ck, HN.d, HN.m, HN.y), dangKy: S.ngayThuTrongKy(ck, jdHN) }))
+    .sort((a, b) => (a.dangKy ? -1 : a.ky.conLai) - (b.dangKy ? -1 : b.ky.conLai));
   k.hidden = false;
-  k.innerHTML = `
-    <div class="dd-dau"><span class="dd-cham"></span><b>Đèn đỏ</b>
-      <span class="con-lai">${dangKy ? `Đang ngày ${dangKy}/${ck.soNgay}` : ky.conLai === 0 ? 'Hôm nay' : `còn ${ky.conLai} ngày`}</span></div>
-    <div class="nhat">Kỳ tới dự kiến: ${dd(ky.d)}/${dd(ky.m)} – ${dd(kd)}/${dd(km)}/${ky2} · ${ck.soNgay} ngày, chu kỳ ${ck.chuKy} ngày · Nhắc ${nhac}.
-      Kỳ gần nhất bắt đầu ${dd(ck.bd)}/${dd(ck.bm)}/${ck.by}.</div>
-    <div class="hop-nut">
-      <button class="nut nho" id="dd-hom-nay">Có kinh hôm nay</button>
-      <button class="nut nho phu" id="dd-sua">Sửa</button>
-      <button class="nut nho xoa" id="dd-xoa">Xoá</button>
-    </div>`;
+  k.innerHTML = ds.map(({ ck, ky, dangKy }) => {
+    const [kd, km, ky2] = A.jdToDate(ky.jd + ck.soNgay - 1);
+    const nhac = (Array.isArray(ck.nhac) ? ck.nhac : S.MOC_DEN_DO)
+      .map((v) => (v === 0 ? 'đúng ngày' : `trước ${v} ngày`)).join(', ') || 'không nhắc';
+    return `<div class="den-do-the">
+      <div class="dd-dau"><span class="dd-cham"></span><b>Đèn đỏ${ck.ten ? ` – ${esc(ck.ten)}` : ''}</b>
+        <span class="con-lai">${dangKy ? `Đang ngày ${dangKy}/${ck.soNgay}` : ky.conLai === 0 ? 'Hôm nay' : `còn ${ky.conLai} ngày`}</span></div>
+      <div class="nhat">Kỳ tới dự kiến: ${dd(ky.d)}/${dd(ky.m)} – ${dd(kd)}/${dd(km)}/${ky2} · ${ck.soNgay} ngày, chu kỳ ${ck.chuKy} ngày · Nhắc ${nhac}.
+        Kỳ gần nhất bắt đầu ${dd(ck.bd)}/${dd(ck.bm)}/${ck.by}.${ck.ten ? '' : ' <b>Bấm Sửa để thêm tên.</b>'}</div>
+      <div class="hop-nut">
+        <button class="nut nho" data-dd-hom-nay="${ck.id}">Có kinh hôm nay</button>
+        <button class="nut nho phu" data-dd-sua="${ck.id}">Sửa</button>
+        <button class="nut nho xoa" data-dd-xoa="${ck.id}">Xoá</button>
+      </div></div>`;
+  }).join('');
 }
 
-function moFormDenDo() {
+function moFormDenDo(ck = null) {
   const f = $('#form-dd');
   f.reset();
-  const ck = st.denDo;
+  f.id.value = ck?.id || '';
+  f.ten.value = ck?.ten || '';
   if (ck) {
     f.batDau.value = ngayInput(ck.bd, ck.bm, ck.by);
     const [d, m, y] = A.jdToDate(S.jdBatDau(ck) + ck.soNgay - 1);
@@ -456,6 +470,8 @@ function docFormDenDo() {
   if (!(chuKy >= 15 && chuKy <= 60)) return 'Chu kỳ phải từ 15 đến 60 ngày.';
   if (soNgay >= chuKy) return 'Số ngày hành kinh phải ngắn hơn chu kỳ.';
   return {
+    id: f.id.value || undefined,
+    ten: f.ten.value.trim().slice(0, 50),
     bd: b.d, bm: b.m, by: b.y, soNgay, chuKy,
     nhac: [...f.querySelectorAll('[name=nhac]:checked')].map((c) => Number(c.value)),
   };
@@ -482,16 +498,19 @@ async function luuFormDenDo(ev) {
   ev.preventDefault();
   const ck = docFormDenDo();
   if (typeof ck === 'string') { thongBao(ck); return; }
-  if (await luuDenDo(ck)) { $('#hop-den-do').close(); thongBao('Đã lưu đèn đỏ.'); }
+  if (!ck.ten) { thongBao('Nhập tên người.'); return; }
+  if (await luuDenDo(ck)) { $('#hop-den-do').close(); thongBao(`Đã lưu ${tenDenDo(ck)}.`); }
 }
 
-async function batDauKyHomNay() {
-  const cu = st.denDo;
+async function batDauKyHomNay(cu) {
   const jdHN = A.jdFromDate(HN.d, HN.m, HN.y);
   const cach = jdHN - S.jdBatDau(cu);
   if (cach === 0) { thongBao('Kỳ hiện tại đã bắt đầu hôm nay rồi.'); return; }
-  if (!confirm(`Ghi nhận kỳ mới bắt đầu hôm nay ${dd(HN.d)}/${dd(HN.m)}/${HN.y}?`)) return;
-  const ck = { bd: HN.d, bm: HN.m, by: HN.y, soNgay: cu.soNgay, chuKy: cu.chuKy, nhac: Array.isArray(cu.nhac) ? cu.nhac : S.MOC_DEN_DO };
+  if (!confirm(`Ghi nhận ${tenDenDo(cu)} bắt đầu hôm nay ${dd(HN.d)}/${dd(HN.m)}/${HN.y}?`)) return;
+  const ck = {
+    id: cu.id, bd: HN.d, bm: HN.m, by: HN.y, soNgay: cu.soNgay, chuKy: cu.chuKy, nhac: Array.isArray(cu.nhac) ? cu.nhac : S.MOC_DEN_DO,
+  };
+  if (cu.ten) ck.ten = cu.ten;
   if (await luuDenDo(ck)) {
     thongBao(cach >= 15 && cach <= 60
       ? `Đã ghi nhận. Kỳ vừa rồi dài ${cach} ngày (đang đặt chu kỳ ${cu.chuKy} ngày, bấm Sửa nếu muốn đổi).`
@@ -542,15 +561,15 @@ async function khoiDongCloud() {
     if (huySuKien) { huySuKien(); huySuKien = null; }
     if (huyDenDo) { huyDenDo(); huyDenDo = null; }
     st.suKien = [];
-    st.denDo = null;
+    st.denDo = [];
     if (u) {
       huySuKien = st.cloud.theoDoiSuKien(u.uid, (ds) => {
         st.suKien = ds;
         veNgayRieng();
         veThang();
       }, (e) => thongBao(`Lỗi đọc dữ liệu: ${e.message}`));
-      huyDenDo = st.cloud.theoDoiDenDo(u.uid, (ck) => {
-        st.denDo = ck && ck.chuKy >= 15 && ck.soNgay >= 1 ? ck : null;
+      huyDenDo = st.cloud.theoDoiDenDo(u.uid, (ds) => {
+        st.denDo = ds.filter((ck) => ck.chuKy >= 15 && ck.soNgay >= 1);
         veDenDo();
         veThang();
       }, (e) => thongBao(`Lỗi đọc đèn đỏ: ${e.message}`));
@@ -683,11 +702,16 @@ function ganSuKien() {
     try { chon.showPicker(); } catch { chon.focus(); chon.click(); }
   });
   $('#den-do').addEventListener('click', async (e) => {
-    if (e.target.closest('#dd-sua')) moFormDenDo();
-    else if (e.target.closest('#dd-hom-nay')) batDauKyHomNay();
-    else if (e.target.closest('#dd-xoa')) {
-      if (!confirm('Xoá thông tin đèn đỏ và tắt nhắc?')) return;
-      try { await st.cloud.xoaDenDo(st.user.uid); thongBao('Đã xoá đèn đỏ.'); } catch (err) { thongBao(`Không xoá được: ${err.code || err.message}`); }
+    const nut = e.target.closest('[data-dd-sua], [data-dd-hom-nay], [data-dd-xoa]');
+    if (!nut) return;
+    const id = nut.dataset.ddSua || nut.dataset.ddHomNay || nut.dataset.ddXoa;
+    const ck = st.denDo.find((x) => x.id === id);
+    if (!ck) { thongBao('Không tìm thấy mục này, có thể đã bị xoá.'); return; }
+    if (nut.dataset.ddSua) moFormDenDo(ck);
+    else if (nut.dataset.ddHomNay) batDauKyHomNay(ck);
+    else {
+      if (!confirm(`Xoá ${tenDenDo(ck)} và tắt nhắc?`)) return;
+      try { await st.cloud.xoaDenDo(st.user.uid, ck.id); thongBao(`Đã xoá ${tenDenDo(ck)}.`); } catch (err) { thongBao(`Không xoá được: ${err.code || err.message}`); }
     }
   });
   for (const r of document.querySelectorAll('#form-sk [name=loai]')) r.addEventListener('change', capNhatGoiYForm);
@@ -731,6 +755,15 @@ function khoiDong() {
   khoiDongCloud();
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   if ('serviceWorker' in navigator && !local) {
+    // Có bản mới: service worker mới chiếm quyền → tải lại một lần để không phải bấm F5 hai lần.
+    if (navigator.serviceWorker.controller) {
+      let daTai = false;
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (daTai || document.querySelector('dialog[open]')) return;
+        daTai = true;
+        location.reload();
+      });
+    }
     navigator.serviceWorker.register('/firebase-messaging-sw.js').catch((e) => console.warn('Không đăng ký được service worker', e));
   }
 }

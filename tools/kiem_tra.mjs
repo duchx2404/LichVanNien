@@ -101,6 +101,8 @@ kiem('đèn đỏ ngày thứ trong kỳ',
 }
 kiem('đèn đỏ nội dung nhắc', S.noiDungNhacDenDo(ck, { d: 18, m: 12, y: 2026, conLai: 3 }),
   { tieuDe: 'Còn 3 ngày: đèn đỏ', noiDung: 'Dự kiến bắt đầu 18/12/2026, kéo dài khoảng 5 ngày.' });
+kiem('đèn đỏ nội dung nhắc có tên', S.noiDungNhacDenDo({ ...ck, ten: 'Lan' }, { d: 18, m: 12, y: 2026, conLai: 1 }).tieuDe,
+  'Ngày mai: đèn đỏ của Lan');
 
 const dem = [0, 0, 0, 0, 0];
 for (const ng of C.ngayTrongNam(2027)) dem[ng.muc]++;

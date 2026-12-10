@@ -85,7 +85,7 @@
       <div class="nr-dau">
         <h2>Ngày riêng của tôi</h2>
         <button id="nut-them-sk" class="nut">+ Thêm ngày</button>
-        <button id="nut-den-do" class="nut phu">Đèn đỏ</button>
+        <button id="nut-den-do" class="nut phu">+ Đèn đỏ</button>
         <button id="nut-thong-bao" class="nut phu" hidden>Bật thông báo trên thiết bị này</button>
       </div>
       <p id="tt-thong-bao" class="nhat"></p>
@@ -144,7 +144,9 @@
     <button class="dong-hop" type="button" aria-label="Đóng">×</button>
     <form id="form-dd" class="form-sk">
       <h3>Đèn đỏ</h3>
-      <p class="nhat">Nhập kỳ gần nhất. Lịch tự đoán các kỳ sau theo chu kỳ và đánh dấu đỏ trên lịch.</p>
+      <p class="nhat">Nhập kỳ gần nhất. Lịch tự đoán các kỳ sau theo chu kỳ và đánh dấu trên lịch. Mỗi người một mục.</p>
+      <input type="hidden" name="id">
+      <label>Tên người<input name="ten" required maxlength="50" placeholder="Lan, vợ, con gái…" autocomplete="off"></label>
       <div class="hang">
         <label>Ngày bắt đầu có kinh<span class="o-ngay"><input name="batDau" class="ngay-chu" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" required><button type="button" class="nut-lich" aria-label="Chọn ngày"></button><input type="date" class="chon-lich" tabindex="-1" aria-hidden="true"></span></label>
         <label>Ngày hết kinh<span class="o-ngay"><input name="ketThuc" class="ngay-chu" inputmode="numeric" placeholder="dd/mm/yyyy" maxlength="10" autocomplete="off" required><button type="button" class="nut-lich" aria-label="Chọn ngày"></button><input type="date" class="chon-lich" tabindex="-1" aria-hidden="true"></span></label>

@@ -19,10 +19,11 @@ service cloud.firestore {
         && request.resource.data.nhac is list && request.resource.data.nhac.size() <= 3;
     }
 
-    // Đèn đỏ: một bản ghi den_do mỗi người (ngày bắt đầu kỳ gần nhất, số ngày, chu kỳ).
+    // Đèn đỏ: mỗi người một bản ghi (tên, ngày bắt đầu kỳ gần nhất, số ngày, chu kỳ).
     match /users/{uid}/chu_ky/{id} {
       allow read, delete: if laChu(uid);
-      allow create, update: if laChu(uid) && id == 'den_do'
+      allow create, update: if laChu(uid)
+        && (!('ten' in request.resource.data) || (request.resource.data.ten is string && request.resource.data.ten.size() <= 50))
         && request.resource.data.bd is int && request.resource.data.bd >= 1 && request.resource.data.bd <= 31
         && request.resource.data.bm is int && request.resource.data.bm >= 1 && request.resource.data.bm <= 12
         && request.resource.data.by is int && request.resource.data.by >= 2000 && request.resource.data.by <= 2200

@@ -54,14 +54,21 @@ export async function luuSuKien(uid, sk) {
 
 export const xoaSuKien = (uid, id) => deleteDoc(doc(db, 'users', uid, 'su_kien', id));
 
-const denDoDoc = (uid) => doc(db, 'users', uid, 'chu_ky', 'den_do');
+// Đèn đỏ: mỗi người một bản ghi trong users/{uid}/chu_ky.
+const chuKyCol = (uid) => collection(db, 'users', uid, 'chu_ky');
 
 export function theoDoiDenDo(uid, cb, loi) {
-  return onSnapshot(denDoDoc(uid), (snap) => cb(snap.exists() ? snap.data() : null), loi);
+  return onSnapshot(chuKyCol(uid), (snap) => cb(snap.docs.map((d) => ({ id: d.id, ...d.data() }))), loi);
 }
 
-export const luuDenDo = (uid, ck) => setDoc(denDoDoc(uid), { ...ck, capNhat: serverTimestamp() });
-export const xoaDenDo = (uid) => deleteDoc(denDoDoc(uid));
+export async function luuDenDo(uid, ck) {
+  const { id, ...du } = ck;
+  const data = { ...du, capNhat: serverTimestamp() };
+  if (id) await setDoc(doc(db, 'users', uid, 'chu_ky', id), data);
+  else await addDoc(chuKyCol(uid), data);
+}
+
+export const xoaDenDo = (uid, id) => deleteDoc(doc(db, 'users', uid, 'chu_ky', id));
 
 async function bamToken(token) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));

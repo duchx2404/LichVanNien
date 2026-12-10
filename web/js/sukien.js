@@ -109,8 +109,9 @@ export function ngayDenDoTrongNam(ck, y) {
 
 export function noiDungNhacDenDo(ck, ky) {
   const ngay = `${String(ky.d).padStart(2, '0')}/${String(ky.m).padStart(2, '0')}/${ky.y}`;
+  const ten = ck.ten ? `đèn đỏ của ${ck.ten}` : 'đèn đỏ';
   return {
-    tieuDe: ky.conLai === 0 ? 'Hôm nay: đèn đỏ (dự kiến)' : ky.conLai === 1 ? 'Ngày mai: đèn đỏ' : `Còn ${ky.conLai} ngày: đèn đỏ`,
+    tieuDe: ky.conLai === 0 ? `Hôm nay: ${ten} (dự kiến)` : ky.conLai === 1 ? `Ngày mai: ${ten}` : `Còn ${ky.conLai} ngày: ${ten}`,
     noiDung: `Dự kiến bắt đầu ${ngay}, kéo dài khoảng ${ck.soNgay} ngày.`,
   };
 }

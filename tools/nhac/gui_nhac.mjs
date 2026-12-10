@@ -98,15 +98,14 @@ for (const doc of skSnap.docs) {
   await gui(doc.ref.parent.parent.id, noiDungNhac(sk, lan), `${doc.id}-${lan.conLai}`);
 }
 
-// Đèn đỏ: users/{uid}/chu_ky/den_do
+// Đèn đỏ: users/{uid}/chu_ky/{id}, mỗi người một bản ghi
 for (const doc of ckSnap.docs) {
-  if (doc.id !== 'den_do') continue;
   const ck = doc.data();
   if (!(ck.chuKy >= 15 && ck.soNgay >= 1)) continue;
   const ky = kyToi(ck, hn.d, hn.m, hn.y);
   const moc = Array.isArray(ck.nhac) ? ck.nhac : MOC_DEN_DO;
   if (!moc.includes(ky.conLai)) continue;
-  await gui(doc.ref.parent.parent.id, noiDungNhacDenDo(ck, ky), `den-do-${ky.conLai}`);
+  await gui(doc.ref.parent.parent.id, noiDungNhacDenDo(ck, ky), `den-do-${doc.id}-${ky.conLai}`);
 }
 
 console.log(`Ngày riêng: ${skSnap.size}, đèn đỏ: ${ckSnap.size}, thiết bị: ${tbSnap.size}, đến mốc nhắc: ${soNhac}, đã gửi: ${soGui}, lỗi: ${soLoi}, xoá token hỏng: ${soXoa}`);
