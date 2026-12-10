@@ -581,6 +581,7 @@ async function khoiDongCloud() {
     capNhatNutThongBao();
   });
   st.cloud.nhanThongBaoKhiMo((n) => thongBao(`${n.title || ''} – ${n.body || ''}`));
+  st.cloud.ketQuaDangNhap().catch((e) => thongBao(`Đăng nhập lỗi: ${e.code || e.message}`));
 }
 
 function thongBao(txt) {

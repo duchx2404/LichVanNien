@@ -2,7 +2,7 @@
 // Nạp động từ app.js để lịch vẫn chạy khi không tải được SDK.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js';
 import {
-  getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, signOut,
+  getAuth, GoogleAuthProvider, onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult, signOut,
 } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js';
 import {
   getFirestore, collection, doc, addDoc, setDoc, deleteDoc, onSnapshot, serverTimestamp,
@@ -12,7 +12,15 @@ import {
 } from 'https://www.gstatic.com/firebasejs/13.5.0/firebase-messaging.js';
 import { FIREBASE_CONFIG } from './firebase-config.js';
 
-const app = initializeApp(FIREBASE_CONFIG);
+// App mở từ màn hình chính (iPhone "Thêm vào MH chính"): đăng nhập kiểu chuyển trang. iOS chặn chia sẻ
+// dữ liệu giữa hai tên miền, nên trang trung gian /__/auth/handler phải nằm cùng tên miền với app
+// (Firebase Hosting có sẵn trang này ở mọi tên miền của nó). Cần thêm
+// https://<tên miền>/__/auth/handler vào "Authorized redirect URIs" của OAuth client trên Google Cloud.
+const STANDALONE = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const cauHinh = { ...FIREBASE_CONFIG };
+if (STANDALONE && /\.(web\.app|firebaseapp\.com)$/.test(location.hostname)) cauHinh.authDomain = location.hostname;
+
+const app = initializeApp(cauHinh);
 const auth = getAuth(app);
 const db = getFirestore(app);
 auth.languageCode = 'vi';
@@ -21,10 +29,12 @@ export function theoDoiNguoiDung(cb) {
   return onAuthStateChanged(auth, cb);
 }
 
+// Kết quả lần đăng nhập chuyển trang vừa quay về (lỗi thì ném ra để trang báo, không im lặng).
+export const ketQuaDangNhap = () => getRedirectResult(auth);
+
 export async function dangNhap() {
   const provider = new GoogleAuthProvider();
-  const standalone = window.matchMedia('(display-mode: standalone)').matches;
-  if (standalone) return signInWithRedirect(auth, provider);
+  if (STANDALONE) return signInWithRedirect(auth, provider);
   try {
     await signInWithPopup(auth, provider);
   } catch (e) {
