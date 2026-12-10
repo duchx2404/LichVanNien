@@ -21,7 +21,21 @@ kiem('1/2 nhuận 2023', A.amLich(22, 3, 2023), { ngay: 1, thang: 2, nam: 2023, 
 const n = C.thongTinNgay(1, 1, 2025);
 kiem('1/1/2025 âm', [n.am.ngay, n.am.thang, n.am.nam], [2, 12, 2024]);
 kiem('1/1/2025 ngày', A.canChi(...n.ngayCC), 'Canh Ngọ');
-kiem('1/1/2025 trực', C.TRUC[n.truc][0], 'Chấp');
+// Trực theo tháng tiết: 1/1/2025 còn tháng Tý (Tiểu hàn 5/1), ngày Ngọ → Phá (theo tháng âm Sửu sẽ là Chấp).
+kiem('1/1/2025 trực', C.TRUC[n.truc][0], 'Phá');
+kiem('1/1/2025 mức (nguyệt phá)', n.muc, 0);
+kiem('chi tháng tiết 3/2/2027', A.CHI[C.chiThangTiet(A.jdFromDate(3, 2, 2027))], 'Sửu');
+kiem('chi tháng tiết 4/2/2027 (Lập xuân)', A.CHI[C.chiThangTiet(A.jdFromDate(4, 2, 2027))], 'Dần');
+{
+  const ds = C.ngayTrongNam(2027);
+  const pha = ds.filter((x) => C.TRUC[x.truc][0] === 'Phá');
+  kiem('2027 ngày Phá đều rất xấu', pha.length > 25 && pha.every((x) => x.muc === 0), true);
+  // trước Lập xuân 4/2/2027 là năm Bính Ngọ (xung Tý), sau là Đinh Mùi (xung Sửu)
+  const xung = ds.filter((x) => x.ngayCC[1] === ((x.m === 1 || (x.m === 2 && x.d < 4)) ? 0 : 1));
+  kiem('2027 ngày xung Thái Tuế đều rất xấu', xung.length > 25 && xung.every((x) => x.muc === 0 && x.ky.includes('Xung Thái Tuế')), true);
+  const khongXung = ds.filter((x) => x.ky.includes('Xung Thái Tuế')).length;
+  kiem('2027 số ngày đánh dấu xung Thái Tuế', khongXung, xung.length);
+}
 kiem('1/1/2025 sao', C.TU_28[n.tu][0], 'Sâm');
 kiem('1/1/2025 thần', n.than, 'Thiên Lao');
 kiem('1/1/2025 giờ HĐ', n.gioHD.map((z) => A.CHI[z]), ['Tý', 'Sửu', 'Mão', 'Ngọ', 'Thân', 'Dậu']);

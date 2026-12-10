@@ -28,7 +28,7 @@ export const TRUC = [
   ['Bình', 0, 'Việc thường bình ổn.'],
   ['Định', 1, 'Tốt cưới hỏi, giao dịch, nhập học.'],
   ['Chấp', 0, 'Tốt lập khế ước, tu sửa; kỵ xuất hành xa.'],
-  ['Phá', -1, 'Chỉ hợp phá dỡ, chữa bệnh; kỵ việc lớn.'],
+  ['Phá', 0,'Chỉ hợp phá dỡ, chữa bệnh; kỵ việc lớn.'],
   ['Nguy', 0, 'Nên cẩn trọng; kỵ leo cao, sông nước.'],
   ['Thành', 1, 'Tốt khai trương, cưới hỏi, nhập trạch.'],
   ['Thu', 0, 'Tốt thu hoạch, đòi nợ; kỵ khởi công, an táng.'],
@@ -88,6 +88,13 @@ function gioHoangDao(chiN) {
   return ds;
 }
 
+// Chi tháng theo tiết khí (tháng Dần bắt đầu từ Lập xuân, kinh độ mặt trời 315°), tính ở cuối ngày giờ VN.
+// 12 trực (Kiến trừ) đi theo tháng tiết, không theo tháng âm.
+export function chiThangTiet(jd) {
+  const L = A.sunLongitudeDeg(jd + 0.5 - A.TZ / 24);
+  return (Math.floor(((((L - 315) % 360) + 360) % 360) / 30) + 2) % 12;
+}
+
 function chamMuc(diem) {
   if (diem >= 4) return 4;
   if (diem >= 2) return 3;
@@ -120,7 +127,11 @@ export function thongTinNgay(d, m, y) {
 
   const than = thanTrucNhat(chiT, chiN);
   const [tenThan, hoangDao] = THAN_12[than];
-  const truc = (chiN - chiT + 12) % 12;
+  const chiTiet = chiThangTiet(jd);
+  const truc = (chiN - chiTiet + 12) % 12;
+  // Năm Thái Tuế đổi ở Lập xuân: tháng 1–2 dương mà còn tháng Tý/Sửu (tiết) là năm trước.
+  const namTiet = m <= 2 && chiTiet <= 1 ? y - 1 : y;
+  const xungThaiTue = chiN === (A.chiNam(namTiet) + 6) % 12;
   const tu = tu28(jd);
   const tk = A.tietKhiNgay(jd);
   const tkMai = A.tietKhiNgay(jd + 1);
@@ -145,6 +156,14 @@ export function thongTinNgay(d, m, y) {
   if (TU_LY.includes(tkMai.giao)) { cong(-2, 'Tứ ly'); ky.push('Tứ ly'); }
   if (TU_TUYET.includes(tkMai.giao)) { cong(-2, 'Tứ tuyệt'); ky.push('Tứ tuyệt'); }
 
+  // Hai loại ngày đại kỵ: hễ gặp là rất xấu, bất kể điểm cộng.
+  let muc = chamMuc(diem);
+  if (TRUC[truc][0] === 'Phá') { ly.push([0, 'Trực Phá (nguyệt phá) — đại kỵ, xếp rất xấu']); ky.push('Nguyệt phá'); muc = 0; }
+  if (xungThaiTue) {
+    ly.push([0, `Ngày ${A.CHI[chiN]} xung Thái Tuế năm ${A.CHI[A.chiNam(namTiet)]} — đại kỵ, xếp rất xấu`]);
+    ky.push('Xung Thái Tuế'); muc = 0;
+  }
+
   return {
     d, m, y, jd,
     thu: A.thuTrongTuan(jd),
@@ -160,7 +179,7 @@ export function thongTinNgay(d, m, y) {
     xungTuoi: (chiN + 6) % 12,
     ky,
     diem, ly,
-    muc: chamMuc(diem),
+    muc,
     le: leTrongNgay(d, m, am, jd),
   };
 }

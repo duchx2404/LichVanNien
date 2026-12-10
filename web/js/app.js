@@ -270,7 +270,7 @@ function moNgay(d, m, y = st.nam) {
   const n = C.thongTinNgay(d, m, y);
   const sk = (suKienTheoNgay(y).get(`${d}/${m}`) || []);
   const gio = n.gioHD.map((z) => `<span class="chip">${A.CHI[z]} <small>${C.KHUNG_GIO(z)}</small></span>`).join('');
-  const ly = n.ly.map(([v, t]) => `<li class="${v > 0 ? 'cong' : 'tru'}">${v > 0 ? '+' : ''}${v} ${t}</li>`).join('');
+  const ly = n.ly.map(([v, t]) => `<li class="${v > 0 ? 'cong' : 'tru'}">${v === 0 ? '!' : (v > 0 ? '+' : '') + v} ${t}</li>`).join('');
   $('#hop-ngay .noi-dung').innerHTML = `
     <div class="hop-dau ${C.MUC[n.muc].lop}">
       <div class="hop-so">${d}</div>
