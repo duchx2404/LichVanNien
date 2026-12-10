@@ -52,6 +52,7 @@ function veThongTinNam(n) {
     <div class="chips">${n.tuoiHop.map((p) => chip(`<b>${A.CHI[p.chi]}</b> ${p.loai}`, 'hong')).join('')}</div>`;
   $('#linh-vat').innerHTML = veLinhVat(n);
   $('#la-ban').innerHTML = veLaBan(n);
+  veBangSon(n);
 }
 
 function veLinhVat(n) {
@@ -88,7 +89,7 @@ function veLaBan(n) {
     p.push(`<path d="${quat(48, 112, g - 22.5, g + 22.5)}" fill="${MAU_CUNG[SAO_CUU[sao].muc]}" stroke="#232c55" stroke-width=".8"/>`);
     const [x, y] = diem(82, g);
     p.push(`<text x="${x}" y="${y - 2}" class="lb-so">${sao}</text><text x="${x}" y="${y + 12}" class="lb-sao">${SAO_CUU[sao].ten}</text>`);
-    const [x2, y2] = diem(c.goc % 90 ? 234 : 226, g);
+    const [x2, y2] = diem(c.goc % 90 ? 246 : 238, g);
     p.push(`<text x="${x2}" y="${y2 + 4}" class="lb-huong">${c.huong}</text>`);
   }
   for (const s of n.son) {
@@ -96,22 +97,24 @@ function veLaBan(n) {
     p.push(`<path d="${quat(112, 150, g - 7.5, g + 7.5)}" fill="${MAU_MUC[s.muc]}" stroke="#232c55" stroke-width=".8"/>`);
     const [x, y] = diem(131, g);
     p.push(`<text x="${x}" y="${y + 4}" class="lb-son" fill="${CHU_MUC[s.muc]}">${s.ten}</text>`);
-    p.push(`<path d="${quat(150, 208, g - 7.5, g + 7.5)}" fill="#fffdf8" stroke="#d8d1c2" stroke-width=".6"/>`);
-    // Chữ chạy theo bán kính (ô 15° chỉ rộng ~46px, viết theo vòng tròn sẽ tràn); nửa trái quay ngược để không lộn đầu.
+    const tieuDe = `${s.ten}: ${s.than.map((t) => t.ten).join(', ') || 'không có thần sát'} (${C.MUC[s.muc].ten})`;
+    p.push(`<path d="${quat(150, 220, g - 7.5, g + 7.5)}" fill="#fffdf8" stroke="#d8d1c2" stroke-width=".6"><title>${tieuDe}</title></path>`);
+    // Chữ chạy theo bán kính (ô 15° chỉ rộng ~48px); nửa trái quay ngược để không lộn đầu. Tối đa 4 dòng.
     const rad = (g * Math.PI) / 180;
     const rot = g > 180 ? g + 90 : g - 90;
-    s.than.forEach((t, i) => {
-      const lech = (i - (s.than.length - 1) / 2) * 11.5;
-      const tx = (179 * Math.sin(rad) + lech * Math.cos(rad)).toFixed(1);
-      const ty = (-179 * Math.cos(rad) + lech * Math.sin(rad)).toFixed(1);
-      p.push(`<text x="${tx}" y="${ty}" transform="rotate(${rot} ${tx} ${ty})" dominant-baseline="central" class="lb-than ${s.muc === 0 ? 'hung' : 'cat'}">${t}</text>`);
+    const hien = s.than.length > 4 ? [...s.than.slice(0, 3), { ten: `+${s.than.length - 3} thần sát`, loai: 'them' }] : s.than;
+    hien.forEach((t, i) => {
+      const lech = (i - (hien.length - 1) / 2) * 10.5;
+      const tx = (185 * Math.sin(rad) + lech * Math.cos(rad)).toFixed(1);
+      const ty = (-185 * Math.cos(rad) + lech * Math.sin(rad)).toFixed(1);
+      p.push(`<text x="${tx}" y="${ty}" transform="rotate(${rot} ${tx} ${ty})" dominant-baseline="central" class="lb-than ${t.loai}">${TEN_NGAN[t.ten] || t.ten}</text>`);
     });
   }
   const giua = SAO_CUU[n.cuuTinh];
   p.push(`<circle r="48" fill="#f1c232" stroke="#232c55" stroke-width="1.2"/>
     <text y="6" class="lb-giua">${n.cuuTinh}</text><text y="26" class="lb-sao">${giua.ten}</text>`);
   const chuGiai = [4, 3, 2, 1, 0].map((m) => `<span><i style="background:${MAU_MUC[m]}"></i>${C.MUC[m].ten}</span>`).join('');
-  return `<svg viewBox="-252 -252 504 504" role="img" aria-label="La bàn phi tinh năm ${n.tenNam}">${p.join('')}</svg>
+  return `<svg viewBox="-264 -264 528 528" role="img" aria-label="La bàn phi tinh năm ${n.tenNam}">${p.join('')}</svg>
     <div class="chu-giai">${chuGiai}</div>
     <p class="tom-tat-huong">${tomTatHuong(n)}</p>`;
 }
@@ -122,11 +125,30 @@ function tomTatHuong(n) {
     const sao = n.phiTinh[c.ten];
     (SAO_CUU[sao].muc >= 3 ? tot : SAO_CUU[sao].muc <= 1 ? xau : []).push(`${c.huong} (${SAO_CUU[sao].ten})`);
   }
-  const tt = n.son.find((s) => s.than.includes('Thái Tuế'));
-  const tp = n.son.find((s) => s.than.includes('Tuế Phá'));
-  const ts = n.son.filter((s) => /Sát/.test(s.than.join())).map((s) => s.ten).join(', ');
-  return `<b>Hướng tốt:</b> ${tot.join(', ')}. <b>Hướng kỵ:</b> ${xau.join(', ')}. `
-    + `Thái Tuế ở ${tt.ten}, Tuế Phá ở ${tp.ten}, Tam Sát ở ${ts}.`;
+  const o = (...ten) => n.son.filter((s) => s.than.some((t) => ten.includes(t.ten))).map((s) => s.ten).join(', ') || '–';
+  return `<b>Phi tinh tốt:</b> ${tot.join(', ')}. <b>Phi tinh xấu:</b> ${xau.join(', ')}. `
+    + `Thái Tuế ở ${o('Thái Tuế')}, Tuế Phá ở ${o('Tuế Phá')}, Tam Sát ở ${o('Kiếp Sát', 'Tai Sát', 'Tuế Sát')}, `
+    + `Đại Tướng Quân ở ${o('Đại Tướng Quân')}; Tuế Đức ở ${o('Tuế Đức')}.`;
+}
+
+// Tên dài viết gọn trên vòng la bàn (bảng thần sát và chú thích vẫn ghi đủ).
+const TEN_NGAN = {
+  'Phù Thiên Không Vong': 'Phù Thiên KV', 'Tuần Sơn La Hầu': 'Tuần Sơn LH', 'Âm Phủ Thái Tuế': 'Âm Phủ TT',
+  'Phá Bại Ngũ Quỷ': 'Phá Bại NQ', 'Dương Quý Nhân': 'Dương Quý', 'Âm Quý Nhân': 'Âm Quý',
+  'Thiên Quan Phù': 'Thiên Q.Phù', 'Địa Quan Phù': 'Địa Q.Phù',
+};
+
+function veBangSon(n) {
+  const dong = n.son.map((s) => {
+    const cat = s.than.filter((t) => t.loai === 'cat').map((t) => t.ten).join(', ');
+    const hung = s.than.filter((t) => t.loai === 'hung').map((t) => t.ten).join(', ');
+    return `<tr><th><span class="o mau ${C.MUC[s.muc].lop}"><b>${s.ten}</b></span></th>
+      <td class="cat">${cat || '–'}</td><td>${hung || '–'}</td><td class="so">${s.diem > 0 ? '+' : ''}${s.diem}</td></tr>`;
+  }).join('');
+  $('#bang-son').innerHTML = `<summary>Thần sát 24 sơn năm ${n.tenNam}</summary>
+    <p class="nhat">Theo niên biểu trong <i>Khâm Định Hiệp Kỷ Biện Phương Thư</i> (quyển 14–19). Điểm: Tuế Đức +3, Tuế Đức Hợp +2, cát thần khác +1;
+    Thái Tuế, Tuế Phá −4; Tam Sát −3; Đại Tướng Quân −2; hung thần khác −1. Từ +3: rất tốt, +1/+2: tốt, 0/−1: bình, −2: xấu, từ −3: rất xấu.</p>
+    <table class="bang-son"><thead><tr><th>Sơn</th><th>Cát thần</th><th>Hung thần</th><th>Điểm</th></tr></thead><tbody>${dong}</tbody></table>`;
 }
 
 // ---------------------------------------------------------------- 12 tháng

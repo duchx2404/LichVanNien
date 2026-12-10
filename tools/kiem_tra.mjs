@@ -37,6 +37,15 @@ kiem('2027 tam tai', y.tamTai.tuoi.map((z) => A.CHI[z]), ['Hợi', 'Mão', 'Mùi
 kiem('2027 tuổi hợp', y.tuoiHop.map((p) => `${A.CHI[p.chi]}:${p.loai}`), ['Hợi:Tam hợp', 'Mão:Tam hợp', 'Ngọ:Lục hợp']);
 kiem('2027 phi tinh', y.phiTinh, { 'Trung': 9, 'Càn': 1, 'Đoài': 2, 'Cấn': 3, 'Ly': 4, 'Khảm': 5, 'Khôn': 6, 'Chấn': 7, 'Tốn': 8 });
 
+// Niên thần sát Đinh Mùi, đối chiếu Hiệp Kỷ Biện Phương Thư quyển 18
+const son = (ten) => y.son.find((s) => s.ten === ten).than.map((t) => t.ten).sort();
+kiem('Đinh Mùi sơn Mão', son('Mão'), ['Bạch Hổ', 'Kim Thần', 'Phi Liêm', 'Phá Bại Ngũ Quỷ', 'Phù Thiên Không Vong', 'Đại Sát', 'Đại Tướng Quân'].sort());
+kiem('Đinh Mùi sơn Dậu', son('Dậu'), ['Ngũ Quỷ', 'Tai Sát', 'Tang Môn', 'Âm Quý Nhân'].sort());
+kiem('Đinh Mùi sơn Nhâm', son('Nhâm'), ['Tuế Đức']);
+// mức 0 rất xấu … 4 rất tốt; 18/24 sơn trùng màu poster mẫu 2027 (lệch: Tý, Tị, Bính, Ngọ, Đinh, Hợi)
+kiem('Đinh Mùi mức sơn', y.son.map((s) => `${s.ten}${s.muc}`).join(' '),
+  'Nhâm4 Tý2 Quý2 Sửu0 Cấn2 Dần1 Giáp2 Mão0 Ất2 Thìn3 Tốn3 Tị2 Bính2 Ngọ0 Đinh3 Mùi0 Khôn1 Thân1 Canh1 Dậu0 Tân2 Tuất0 Càn2 Hợi2');
+
 // Đối chiếu TarotKinhDich/tools/gieo.py mai-hoa-thoi-gian --ngay "06/02/2027 08:30"
 const q = Q.maiHoaThoiGian(6, 2, 2027, 8);
 kiem('Mai Hoa quẻ', [q.so, q.dong, q.soBien, q.soHo], [31, [3], 45, 44]);

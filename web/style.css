@@ -83,9 +83,18 @@ small { font-size: .78em; }
 .lb-giua { font-size: 34px; font-weight: 900; fill: var(--than); }
 .lb-sao { font-size: 10px; fill: #444; }
 .lb-son { font-size: 11.5px; font-weight: 700; }
-.lb-than { font-size: 9px; }
-.lb-than.hung { fill: var(--than); font-weight: 700; }
-.lb-than.cat { fill: var(--do); font-weight: 700; }
+.lb-than { font-size: 8.5px; font-weight: 700; }
+.lb-than.hung { fill: var(--than); }
+.lb-than.cat { fill: var(--do); }
+.lb-than.them { fill: var(--nhat); font-weight: 500; font-style: italic; }
+#bang-son summary { cursor: pointer; font-weight: 700; }
+.bang-son { width: 100%; border-collapse: collapse; font-size: .88rem; margin-top: 8px; }
+.bang-son th, .bang-son td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--vien); vertical-align: middle; }
+.bang-son thead th { font-size: .78rem; color: var(--nhat); text-transform: uppercase; }
+.bang-son .o.mau { width: 46px; aspect-ratio: auto; height: 26px; border-radius: 6px; }
+.bang-son .o.mau.lv3, .bang-son .o.mau.lv4 { border-radius: 6px; }
+.bang-son td.cat { color: #a8321f; }
+.bang-son td.so { font-weight: 700; text-align: right; white-space: nowrap; }
 .lb-huong { font-size: 12px; font-weight: 700; fill: var(--nhat); }
 .chu-giai { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; font-size: .8rem; margin-top: 6px; }
 .chu-giai i { display: inline-block; width: 12px; height: 12px; border: 1px solid #23284a55; margin-right: 5px; vertical-align: -1px; }

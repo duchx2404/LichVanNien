@@ -1,5 +1,6 @@
 // Thông tin năm: can chi, nạp âm, cửu tinh, tuổi phạm thái tuế, tam tai, tuổi hợp, phi tinh, la bàn 24 sơn.
 import * as A from './amlich.js';
+import { THAN, NIEN_THAN } from './nien_than_data.js';
 
 export const CON_GIAP = ['Chuột', 'Trâu', 'Hổ', 'Mèo', 'Rồng', 'Rắn', 'Ngựa', 'Dê', 'Khỉ', 'Gà', 'Chó', 'Lợn'];
 
@@ -8,7 +9,7 @@ export const SAO_CUU = [
   { ten: 'Nhất Bạch', y: 'Tham Lang – quý nhân, đào hoa', muc: 3 },
   { ten: 'Nhị Hắc', y: 'Cự Môn – bệnh phù', muc: 1 },
   { ten: 'Tam Bích', y: 'Lộc Tồn – thị phi, tranh chấp', muc: 1 },
-  { ten: 'Tứ Lục', y: 'Văn Khúc – văn xương, học hành', muc: 2 },
+  { ten: 'Tứ Lục', y: 'Văn Khúc – văn xương, học hành', muc: 3 },
   { ten: 'Ngũ Hoàng', y: 'Liêm Trinh – tai họa, đại hung', muc: 0 },
   { ten: 'Lục Bạch', y: 'Vũ Khúc – quyền lực, thăng tiến', muc: 3 },
   { ten: 'Thất Xích', y: 'Phá Quân – hao tổn, trộm cắp', muc: 1 },
@@ -31,11 +32,8 @@ const TEN_SON = ['Nhâm', 'Tý', 'Quý', 'Sửu', 'Cấn', 'Dần', 'Giáp', 'M�
 
 const TAM_HOP = [[8, 0, 4], [5, 9, 1], [2, 6, 10], [11, 3, 7]];
 const NAM_TAM_TAI = [[2, 3, 4], [11, 0, 1], [8, 9, 10], [5, 6, 7]];
-const TAM_SAT = [[5, 6, 7], [2, 3, 4], [11, 0, 1], [8, 9, 10]]; // theo nhóm tam hợp của năm
-const TEN_SAT = ['Kiếp Sát', 'Tai Sát', 'Tuế Sát'];
 const LUC_PHA = { 0: 9, 9: 0, 1: 4, 4: 1, 2: 11, 11: 2, 3: 6, 6: 3, 5: 8, 8: 5, 7: 10, 10: 7 };
 const HINH = { 0: [3], 3: [0], 2: [5, 8], 5: [2, 8], 8: [2, 5], 1: [10, 7], 10: [1, 7], 7: [1, 10], 4: [4], 6: [6], 9: [9], 11: [11] };
-const TUE_DUC = [0, 6, 2, 8, 4, 0, 6, 2, 8, 4]; // can Tuế Đức theo can năm
 
 const nhomTamHop = (z) => TAM_HOP.findIndex((g) => g.includes(z));
 export const xung = (z) => (z + 6) % 12;
@@ -79,29 +77,19 @@ function phamThaiTue(z) {
     .sort((a, b) => thuTu.indexOf(a.loai[0]) - thuTu.indexOf(b.loai[0]));
 }
 
+// Niên thần sát theo Hiệp Kỷ Biện Phương Thư (web/js/nien_than_data.js); mức của sơn = tổng trọng số.
+const mucSon = (d) => (d >= 3 ? 4 : d >= 1 ? 3 : d >= -1 ? 2 : d === -2 ? 1 : 0);
+
 function sonNam(can, chi, pt) {
-  const g = nhomTamHop(chi);
-  const tueDuc = TUE_DUC[can];
-  const tueDucHop = (tueDuc + 5) % 10;
+  const ds = NIEN_THAN[A.hoaGiap(can, chi)];
   return TEN_SON.map((ten, i) => {
     const goc = (i * 15 + 345) % 360;
     const cung = CUNG[Math.floor(i / 3)];
-    const sao = pt[cung.ten];
-    const z = A.CHI.indexOf(ten);
-    const c = A.CAN.indexOf(ten);
-    const than = [];
-    let hung = false;
-    if (z === chi) { than.push('Thái Tuế'); hung = true; }
-    if (z === xung(chi)) { than.push('Tuế Phá'); hung = true; }
-    const vt = TAM_SAT[g].indexOf(z);
-    if (z >= 0 && vt >= 0) { than.push(TEN_SAT[vt]); hung = true; }
-    if (sao === 5) { than.push('Ngũ Hoàng'); hung = true; }
-    if (c === tueDuc) than.push('Tuế Đức');
-    if (c === tueDucHop) than.push('Tuế Đức Hợp');
-    let muc = SAO_CUU[sao].muc;
-    if (hung) muc = 0;
-    else if (than.length) muc = muc >= 2 ? 4 : 2;
-    return { ten, goc, cung: cung.ten, sao, than, muc };
+    const than = ds.filter(([, vt]) => vt.includes(i))
+      .map(([k]) => ({ ten: THAN[k][0], loai: THAN[k][1], diem: THAN[k][2] }))
+      .sort((a, b) => Math.abs(b.diem) - Math.abs(a.diem) || a.diem - b.diem);
+    const diem = than.reduce((s, t) => s + t.diem, 0);
+    return { ten, goc, cung: cung.ten, sao: pt[cung.ten], than, diem, muc: mucSon(diem) };
   });
 }
 
