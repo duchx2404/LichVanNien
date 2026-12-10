@@ -65,6 +65,56 @@ export function moTaNgay(sk) {
   return sk.loai === 'am' ? `${sk.ngay}/${sk.thang} âm lịch` : `${sk.ngay}/${sk.thang} dương lịch`;
 }
 
+// ---------------------------------------------------------------- đèn đỏ (chu kỳ kinh)
+// ck = { bd, bm, by: ngày bắt đầu kỳ gần nhất; soNgay: số ngày hành kinh; chuKy: số ngày một chu kỳ; nhac }
+export const MOC_DEN_DO = [3, 1];
+export const jdBatDau = (ck) => A.jdFromDate(ck.bd, ck.bm, ck.by);
+
+// Kỳ thứ k (k ≥ 0) bắt đầu ở jdBatDau + k·chuKy.
+function ngayCuaJd(jd) {
+  const [d, m, y] = A.jdToDate(jd);
+  return { d, m, y };
+}
+
+// Kỳ kế tiếp bắt đầu từ hôm nay trở đi (kể cả hôm nay).
+export function kyToi(ck, d, m, y) {
+  const tu = A.jdFromDate(d, m, y);
+  const j0 = jdBatDau(ck);
+  const k = tu <= j0 ? 0 : Math.ceil((tu - j0) / ck.chuKy);
+  const jd = j0 + k * ck.chuKy;
+  return { ...ngayCuaJd(jd), conLai: jd - tu, jd };
+}
+
+// Hôm nay là ngày thứ mấy của kỳ (1..soNgay), 0 nếu không trong kỳ.
+export function ngayThuTrongKy(ck, jd) {
+  const j0 = jdBatDau(ck);
+  if (jd < j0) return 0;
+  const r = (jd - j0) % ck.chuKy;
+  return r < ck.soNgay ? r + 1 : 0;
+}
+
+// Map "d/m" → ngày thứ mấy của kỳ, cho các ngày dự kiến trong năm dương y.
+export function ngayDenDoTrongNam(ck, y) {
+  const map = new Map();
+  const dau = A.jdFromDate(1, 1, y), cuoi = A.jdFromDate(31, 12, y);
+  for (let jd = Math.max(dau, jdBatDau(ck)); jd <= cuoi; jd++) {
+    const n = ngayThuTrongKy(ck, jd);
+    if (n) {
+      const t = ngayCuaJd(jd);
+      map.set(`${t.d}/${t.m}`, n);
+    }
+  }
+  return map;
+}
+
+export function noiDungNhacDenDo(ck, ky) {
+  const ngay = `${String(ky.d).padStart(2, '0')}/${String(ky.m).padStart(2, '0')}/${ky.y}`;
+  return {
+    tieuDe: ky.conLai === 0 ? 'Hôm nay: đèn đỏ (dự kiến)' : ky.conLai === 1 ? 'Ngày mai: đèn đỏ' : `Còn ${ky.conLai} ngày: đèn đỏ`,
+    noiDung: `Dự kiến bắt đầu ${ngay}, kéo dài khoảng ${ck.soNgay} ngày.`,
+  };
+}
+
 export function noiDungNhac(sk, lan) {
   const thu = lanThu(sk, lan);
   const ten = thu ? `${sk.ten} (lần thứ ${thu})` : sk.ten;

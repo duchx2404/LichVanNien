@@ -54,6 +54,15 @@ export async function luuSuKien(uid, sk) {
 
 export const xoaSuKien = (uid, id) => deleteDoc(doc(db, 'users', uid, 'su_kien', id));
 
+const denDoDoc = (uid) => doc(db, 'users', uid, 'chu_ky', 'den_do');
+
+export function theoDoiDenDo(uid, cb, loi) {
+  return onSnapshot(denDoDoc(uid), (snap) => cb(snap.exists() ? snap.data() : null), loi);
+}
+
+export const luuDenDo = (uid, ck) => setDoc(denDoDoc(uid), { ...ck, capNhat: serverTimestamp() });
+export const xoaDenDo = (uid) => deleteDoc(denDoDoc(uid));
+
 async function bamToken(token) {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('').slice(0, 40);

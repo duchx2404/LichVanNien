@@ -84,6 +84,24 @@ for (let t = 1; t <= 12; t++) {
 }
 kiem('giỗ ngày 30 rơi vào tháng thiếu → 29', ngay30.every((x) => x === 29 || x === 30) && ngay30.includes(29), true);
 
+// Đèn đỏ: kỳ bắt đầu 20/11/2026, 5 ngày, chu kỳ 28 → các kỳ sau 18/12/2026, 15/01/2027…
+const ck = { bd: 20, bm: 11, by: 2026, soNgay: 5, chuKy: 28 };
+const pick = (k) => ({ d: k.d, m: k.m, y: k.y, conLai: k.conLai });
+kiem('đèn đỏ kỳ tới từ 11/12/2026', pick(S.kyToi(ck, 11, 12, 2026)), { d: 18, m: 12, y: 2026, conLai: 7 });
+kiem('đèn đỏ kỳ tới đúng ngày bắt đầu', pick(S.kyToi(ck, 18, 12, 2026)), { d: 18, m: 12, y: 2026, conLai: 0 });
+kiem('đèn đỏ kỳ tới khi đang trong kỳ 19/12', pick(S.kyToi(ck, 19, 12, 2026)), { d: 15, m: 1, y: 2027, conLai: 27 });
+kiem('đèn đỏ trước ngày nhập', pick(S.kyToi(ck, 1, 11, 2026)), { d: 20, m: 11, y: 2026, conLai: 19 });
+kiem('đèn đỏ ngày thứ trong kỳ',
+  [[20, 11], [24, 11], [25, 11], [18, 12], [22, 12], [19, 11]].map(([d, m]) => S.ngayThuTrongKy(ck, A.jdFromDate(d, m, 2026))),
+  [1, 5, 0, 1, 5, 0]);
+{
+  const map = S.ngayDenDoTrongNam(ck, 2027);
+  kiem('đèn đỏ 2027: số ngày đánh dấu', map.size, 13 * 5);
+  kiem('đèn đỏ 2027: ngày đầu', [...map.entries()].slice(0, 6), [['15/1', 1], ['16/1', 2], ['17/1', 3], ['18/1', 4], ['19/1', 5], ['12/2', 1]]);
+}
+kiem('đèn đỏ nội dung nhắc', S.noiDungNhacDenDo(ck, { d: 18, m: 12, y: 2026, conLai: 3 }),
+  { tieuDe: 'Còn 3 ngày: đèn đỏ', noiDung: 'Dự kiến bắt đầu 18/12/2026, kéo dài khoảng 5 ngày.' });
+
 const dem = [0, 0, 0, 0, 0];
 for (const ng of C.ngayTrongNam(2027)) dem[ng.muc]++;
 console.log('Phân bố 2027 (rất xấu → rất tốt):', dem.join(' / '));

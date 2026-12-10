@@ -19,6 +19,19 @@ service cloud.firestore {
         && request.resource.data.nhac is list && request.resource.data.nhac.size() <= 3;
     }
 
+    // Đèn đỏ: một bản ghi den_do mỗi người (ngày bắt đầu kỳ gần nhất, số ngày, chu kỳ).
+    match /users/{uid}/chu_ky/{id} {
+      allow read, delete: if laChu(uid);
+      allow create, update: if laChu(uid) && id == 'den_do'
+        && request.resource.data.bd is int && request.resource.data.bd >= 1 && request.resource.data.bd <= 31
+        && request.resource.data.bm is int && request.resource.data.bm >= 1 && request.resource.data.bm <= 12
+        && request.resource.data.by is int && request.resource.data.by >= 2000 && request.resource.data.by <= 2200
+        && request.resource.data.soNgay is int && request.resource.data.soNgay >= 1 && request.resource.data.soNgay <= 15
+        && request.resource.data.chuKy is int && request.resource.data.chuKy >= 15 && request.resource.data.chuKy <= 60
+        && request.resource.data.soNgay < request.resource.data.chuKy
+        && request.resource.data.nhac is list && request.resource.data.nhac.size() <= 3;
+    }
+
     // Mã thiết bị nhận thông báo (FCM token).
     match /users/{uid}/thiet_bi/{id} {
       allow read, delete: if laChu(uid);

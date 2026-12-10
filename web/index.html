@@ -85,9 +85,11 @@
       <div class="nr-dau">
         <h2>Ngày riêng của tôi</h2>
         <button id="nut-them-sk" class="nut">+ Thêm ngày</button>
+        <button id="nut-den-do" class="nut phu">Đèn đỏ</button>
         <button id="nut-thong-bao" class="nut phu" hidden>Bật thông báo trên thiết bị này</button>
       </div>
       <p id="tt-thong-bao" class="nhat"></p>
+      <div id="den-do" class="den-do-khung" hidden></div>
       <div id="ds-ngay-rieng"></div>
     </section>
 
@@ -133,6 +135,27 @@
         <label><input type="checkbox" name="nhac" value="7" checked> 7 ngày</label>
         <label><input type="checkbox" name="nhac" value="3" checked> 3 ngày</label>
         <label><input type="checkbox" name="nhac" value="1" checked> 1 ngày</label>
+      </fieldset>
+      <button class="nut" type="submit">Lưu</button>
+    </form>
+  </dialog>
+
+  <dialog id="hop-den-do" class="hop">
+    <button class="dong-hop" type="button" aria-label="Đóng">×</button>
+    <form id="form-dd" class="form-sk">
+      <h3>Đèn đỏ</h3>
+      <p class="nhat">Nhập kỳ gần nhất. Lịch tự đoán các kỳ sau theo chu kỳ và đánh dấu đỏ trên lịch.</p>
+      <div class="hang">
+        <label>Ngày bắt đầu có kinh<input name="batDau" type="date" required></label>
+        <label>Ngày hết kinh<input name="ketThuc" type="date" required></label>
+      </div>
+      <label>Chu kỳ (số ngày từ kỳ này đến kỳ sau)<input name="chuKy" type="number" min="15" max="60" value="28" required></label>
+      <p id="dd-tom-tat" class="nhat"></p>
+      <fieldset class="chon-nhac">
+        <legend>Nhắc</legend>
+        <label><input type="checkbox" name="nhac" value="3" checked> Trước 3 ngày</label>
+        <label><input type="checkbox" name="nhac" value="1" checked> Trước 1 ngày</label>
+        <label><input type="checkbox" name="nhac" value="0"> Đúng ngày</label>
       </fieldset>
       <button class="nut" type="submit">Lưu</button>
     </form>

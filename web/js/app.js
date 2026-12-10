@@ -23,6 +23,7 @@ const st = {
   ngays: [],
   user: null,
   suKien: [],
+  denDo: null,
   cloud: null,
   que: null,
   bai: null,
@@ -167,6 +168,7 @@ function suKienTheoNgay(y) {
 function veThang() {
   const y = st.nam;
   const skMap = suKienTheoNgay(y);
+  const ddMap = st.denDo ? S.ngayDenDoTrongNam(st.denDo, y) : new Map();
   const html = [];
   for (let m = 1; m <= 12; m++) {
     const ngays = st.ngays.filter((n) => n.m === m);
@@ -183,8 +185,10 @@ function veThang() {
       const amTxt = n.am.ngay === 1 ? `${n.am.ngay}/${n.am.thang}${n.am.nhuan ? 'N' : ''}` : n.am.ngay;
       const hn = n.d === HN.d && n.m === HN.m && n.y === HN.y ? ' hom-nay' : '';
       const sk = skMap.get(`${n.d}/${n.m}`);
-      const tieuDe = [`${C.MUC[n.muc].ten}`, ...n.le.map((l) => l[0]), ...(sk || []).map((x) => x.sk.ten)].join(' · ');
-      o.push(`<button class="o ${C.MUC[n.muc].lop}${hn}${n.thu === 0 ? ' cn' : ''}" data-d="${n.d}" data-m="${n.m}" title="${esc(tieuDe)}">
+      const dd0 = ddMap.get(`${n.d}/${n.m}`);
+      const tieuDe = [`${C.MUC[n.muc].ten}`, ...n.le.map((l) => l[0]), ...(sk || []).map((x) => x.sk.ten),
+        ...(dd0 ? [`Đèn đỏ ngày ${dd0} (dự kiến)`] : [])].join(' · ');
+      o.push(`<button class="o ${C.MUC[n.muc].lop}${hn}${n.thu === 0 ? ' cn' : ''}${dd0 ? ' den-do' : ''}" data-d="${n.d}" data-m="${n.m}" title="${esc(tieuDe)}">
         <b>${n.d}</b><small>${amTxt}</small>${n.le.length ? `<i>${n.le[0][1]}</i>` : ''}${sk ? '<em class="cham"></em>' : ''}</button>`);
     }
     html.push(`<article class="thang">
@@ -279,6 +283,7 @@ function moNgay(d, m, y = st.nam) {
       <div class="pill">${C.MUC[n.muc].ten}</div></div>
     </div>
     ${n.le.length ? `<div class="hop-le">${n.le.map((l) => `<span class="chip hong">${l[0]}</span>`).join('')}</div>` : ''}
+    ${st.denDo && S.ngayThuTrongKy(st.denDo, n.jd) ? `<div class="hop-le"><span class="chip den-do">Đèn đỏ ngày ${S.ngayThuTrongKy(st.denDo, n.jd)}/${st.denDo.soNgay} (dự kiến)</span></div>` : ''}
     ${sk.length ? `<ul class="hop-sk">${sk.map((x) => `<li>
       <span class="chip xanh">${esc(x.sk.ten)}${S.lanThu(x.sk, x.lan) ? ` (lần ${S.lanThu(x.sk, x.lan)})` : ''}</span>
       <span class="nhat">${S.moTaNgay(x.sk)}</span>
@@ -377,6 +382,109 @@ async function luuFormSuKien(ev) {
   }
 }
 
+// ---------------------------------------------------------------- đèn đỏ
+const ngayInput = (d, m, y) => `${y}-${dd(m)}-${dd(d)}`;
+const docNgayInput = (s) => { const [y, m, d] = s.split('-').map(Number); return { d, m, y }; };
+
+function veDenDo() {
+  const k = $('#den-do');
+  $('#nut-den-do').hidden = !st.user;
+  if (!st.user || !st.denDo) { k.hidden = true; k.innerHTML = ''; return; }
+  const ck = st.denDo;
+  const jdHN = A.jdFromDate(HN.d, HN.m, HN.y);
+  const dangKy = S.ngayThuTrongKy(ck, jdHN);
+  const ky = S.kyToi(ck, HN.d, HN.m, HN.y);
+  const [kd, km, ky2] = A.jdToDate(ky.jd + ck.soNgay - 1);
+  const nhac = (Array.isArray(ck.nhac) ? ck.nhac : S.MOC_DEN_DO)
+    .map((v) => (v === 0 ? 'đúng ngày' : `trước ${v} ngày`)).join(', ') || 'không nhắc';
+  k.hidden = false;
+  k.innerHTML = `
+    <div class="dd-dau"><span class="dd-cham"></span><b>Đèn đỏ</b>
+      <span class="con-lai">${dangKy ? `Đang ngày ${dangKy}/${ck.soNgay}` : ky.conLai === 0 ? 'Hôm nay' : `còn ${ky.conLai} ngày`}</span></div>
+    <div class="nhat">Kỳ tới dự kiến: ${dd(ky.d)}/${dd(ky.m)} – ${dd(kd)}/${dd(km)}/${ky2} · ${ck.soNgay} ngày, chu kỳ ${ck.chuKy} ngày · Nhắc ${nhac}.
+      Kỳ gần nhất bắt đầu ${dd(ck.bd)}/${dd(ck.bm)}/${ck.by}.</div>
+    <div class="hop-nut">
+      <button class="nut nho" id="dd-hom-nay">Có kinh hôm nay</button>
+      <button class="nut nho phu" id="dd-sua">Sửa</button>
+      <button class="nut nho xoa" id="dd-xoa">Xoá</button>
+    </div>`;
+}
+
+function moFormDenDo() {
+  const f = $('#form-dd');
+  f.reset();
+  const ck = st.denDo;
+  if (ck) {
+    f.batDau.value = ngayInput(ck.bd, ck.bm, ck.by);
+    const [d, m, y] = A.jdToDate(S.jdBatDau(ck) + ck.soNgay - 1);
+    f.ketThuc.value = ngayInput(d, m, y);
+    f.chuKy.value = ck.chuKy;
+  } else {
+    f.batDau.value = ngayInput(HN.d, HN.m, HN.y);
+    const [d, m, y] = A.jdToDate(A.jdFromDate(HN.d, HN.m, HN.y) + 4);
+    f.ketThuc.value = ngayInput(d, m, y);
+  }
+  const nhac = ck && Array.isArray(ck.nhac) ? ck.nhac : S.MOC_DEN_DO;
+  for (const cb of f.querySelectorAll('[name=nhac]')) cb.checked = nhac.includes(Number(cb.value));
+  capNhatTomTatDenDo();
+  $('#hop-den-do').showModal();
+}
+
+// Đọc form → bản ghi, hoặc chuỗi lỗi.
+function docFormDenDo() {
+  const f = $('#form-dd');
+  if (!f.batDau.value || !f.ketThuc.value) return 'Chọn ngày bắt đầu và ngày hết kinh.';
+  const b = docNgayInput(f.batDau.value), e = docNgayInput(f.ketThuc.value);
+  const soNgay = A.jdFromDate(e.d, e.m, e.y) - A.jdFromDate(b.d, b.m, b.y) + 1;
+  const chuKy = Number(f.chuKy.value);
+  if (soNgay < 1) return 'Ngày hết kinh phải sau hoặc trùng ngày bắt đầu.';
+  if (soNgay > 15) return 'Số ngày hành kinh quá 15 ngày, hãy kiểm tra lại.';
+  if (!(chuKy >= 15 && chuKy <= 60)) return 'Chu kỳ phải từ 15 đến 60 ngày.';
+  if (soNgay >= chuKy) return 'Số ngày hành kinh phải ngắn hơn chu kỳ.';
+  return {
+    bd: b.d, bm: b.m, by: b.y, soNgay, chuKy,
+    nhac: [...f.querySelectorAll('[name=nhac]:checked')].map((c) => Number(c.value)),
+  };
+}
+
+function capNhatTomTatDenDo() {
+  const ck = docFormDenDo();
+  if (typeof ck === 'string') { $('#dd-tom-tat').textContent = ck; return; }
+  const ky = S.kyToi(ck, HN.d, HN.m, HN.y);
+  $('#dd-tom-tat').textContent = `${ck.soNgay} ngày hành kinh. Kỳ tới dự kiến bắt đầu ${dd(ky.d)}/${dd(ky.m)}/${ky.y}.`;
+}
+
+async function luuDenDo(ck) {
+  try {
+    await st.cloud.luuDenDo(st.user.uid, ck);
+    return true;
+  } catch (e) {
+    thongBao(`Không lưu được: ${e.code || e.message}`);
+    return false;
+  }
+}
+
+async function luuFormDenDo(ev) {
+  ev.preventDefault();
+  const ck = docFormDenDo();
+  if (typeof ck === 'string') { thongBao(ck); return; }
+  if (await luuDenDo(ck)) { $('#hop-den-do').close(); thongBao('Đã lưu đèn đỏ.'); }
+}
+
+async function batDauKyHomNay() {
+  const cu = st.denDo;
+  const jdHN = A.jdFromDate(HN.d, HN.m, HN.y);
+  const cach = jdHN - S.jdBatDau(cu);
+  if (cach === 0) { thongBao('Kỳ hiện tại đã bắt đầu hôm nay rồi.'); return; }
+  if (!confirm(`Ghi nhận kỳ mới bắt đầu hôm nay ${dd(HN.d)}/${dd(HN.m)}/${HN.y}?`)) return;
+  const ck = { bd: HN.d, bm: HN.m, by: HN.y, soNgay: cu.soNgay, chuKy: cu.chuKy, nhac: Array.isArray(cu.nhac) ? cu.nhac : S.MOC_DEN_DO };
+  if (await luuDenDo(ck)) {
+    thongBao(cach >= 15 && cach <= 60
+      ? `Đã ghi nhận. Kỳ vừa rồi dài ${cach} ngày (đang đặt chu kỳ ${cu.chuKy} ngày, bấm Sửa nếu muốn đổi).`
+      : 'Đã ghi nhận kỳ mới.');
+  }
+}
+
 async function capNhatNutThongBao() {
   const nut = $('#nut-thong-bao');
   const tt = $('#tt-thong-bao');
@@ -404,6 +512,7 @@ function veTaiKhoan() {
 }
 
 let huySuKien = null;
+let huyDenDo = null;
 async function khoiDongCloud() {
   try {
     // Bản build: CLOUD_URL do tools/build.mjs gán; chạy thẳng web/ thì nạp ./cloud.js.
@@ -417,15 +526,23 @@ async function khoiDongCloud() {
   st.cloud.theoDoiNguoiDung((u) => {
     st.user = u;
     if (huySuKien) { huySuKien(); huySuKien = null; }
+    if (huyDenDo) { huyDenDo(); huyDenDo = null; }
     st.suKien = [];
+    st.denDo = null;
     if (u) {
       huySuKien = st.cloud.theoDoiSuKien(u.uid, (ds) => {
         st.suKien = ds;
         veNgayRieng();
         veThang();
       }, (e) => thongBao(`Lỗi đọc dữ liệu: ${e.message}`));
+      huyDenDo = st.cloud.theoDoiDenDo(u.uid, (ck) => {
+        st.denDo = ck && ck.chuKy >= 15 && ck.soNgay >= 1 ? ck : null;
+        veDenDo();
+        veThang();
+      }, (e) => thongBao(`Lỗi đọc đèn đỏ: ${e.message}`));
     }
     veTaiKhoan();
+    veDenDo();
     veNgayRieng();
     veThang();
     capNhatNutThongBao();
@@ -526,6 +643,21 @@ function ganSuKien() {
     moFormSuKien();
   };
   $('#form-sk').addEventListener('submit', luuFormSuKien);
+
+  $('#nut-den-do').onclick = () => {
+    if (!st.user) { thongBao('Đăng nhập để dùng nhắc đèn đỏ.'); return; }
+    moFormDenDo();
+  };
+  $('#form-dd').addEventListener('submit', luuFormDenDo);
+  $('#form-dd').addEventListener('input', capNhatTomTatDenDo);
+  $('#den-do').addEventListener('click', async (e) => {
+    if (e.target.closest('#dd-sua')) moFormDenDo();
+    else if (e.target.closest('#dd-hom-nay')) batDauKyHomNay();
+    else if (e.target.closest('#dd-xoa')) {
+      if (!confirm('Xoá thông tin đèn đỏ và tắt nhắc?')) return;
+      try { await st.cloud.xoaDenDo(st.user.uid); thongBao('Đã xoá đèn đỏ.'); } catch (err) { thongBao(`Không xoá được: ${err.code || err.message}`); }
+    }
+  });
   for (const r of document.querySelectorAll('#form-sk [name=loai]')) r.addEventListener('change', capNhatGoiYForm);
 
   $('#nut-thong-bao').onclick = async () => {
