@@ -2,8 +2,14 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- viewport-fit=cover: trang tràn tới mép, tự chừa Dynamic Island / thanh Home bằng env(safe-area-inset-*) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Lịch Vạn Niên</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Lịch Vạn Niên">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="format-detection" content="telephone=no">
   <meta name="description" content="Lịch vạn niên: âm lịch, ngày tốt xấu, phi tinh, ngày giỗ và kỷ niệm có nhắc trước.">
   <meta name="theme-color" content="#232c55">
   <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -15,7 +21,7 @@
 </head>
 <body>
   <header class="thanh-tren">
-    <div class="thuong-hieu"><span class="logo"></span>Lịch Vạn Niên</div>
+    <div class="thuong-hieu"><span class="logo"></span><span class="ten-app">Lịch Vạn Niên</span></div>
     <nav class="chon-nam" aria-label="Chọn năm">
       <button id="nam-truoc" aria-label="Năm trước">‹</button>
       <span id="nam-hien"></span>
